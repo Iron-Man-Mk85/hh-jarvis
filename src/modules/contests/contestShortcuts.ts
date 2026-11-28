@@ -24,6 +24,7 @@ export function renderContestShortcuts(
     canvas: HTMLElement,
     contests: ContestShortcut[],
     selected: string | null,
+    reloadAll: boolean,
     select: (id: string) => void,
     reload: () => Promise<string | undefined>
 ) {
@@ -40,8 +41,6 @@ export function renderContestShortcuts(
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'jarvis-contest-reload';
-        button.title = 'Reload selected contest';
-        button.setAttribute('aria-label', button.title);
         const icon = document.createElement('strong');
         icon.textContent = '↻';
         icon.setAttribute('aria-hidden', 'true');
@@ -73,9 +72,17 @@ export function renderContestShortcuts(
     }
 
     const reloadButton = bar.querySelector<HTMLButtonElement>('.jarvis-contest-reload');
-    if (reloadButton) reloadButton.disabled = !contests.some(contest => contest.id === selected);
-    if (bar.dataset.selectedContest !== (selected ?? '')) {
-        bar.dataset.selectedContest = selected ?? '';
+    if (reloadButton) {
+        const title = reloadAll ? (contests.length > 1 ? 'Reload all active contests' : 'Reload active contest') : 'Reload selected contest';
+        reloadButton.disabled = !reloadAll && !contests.some(contest => contest.id === selected);
+        if (reloadButton.title !== title) {
+            reloadButton.title = title;
+            reloadButton.setAttribute('aria-label', title);
+        }
+    }
+    const reloadTarget = reloadAll ? 'all' : selected ?? '';
+    if (bar.dataset.reloadTarget !== reloadTarget) {
+        bar.dataset.reloadTarget = reloadTarget;
         bar.querySelector('.jarvis-contest-reload-status')?.replaceChildren();
     }
     const buttons = new Map(Array.from(bar.querySelectorAll<HTMLButtonElement>('button[data-contest-id]'),

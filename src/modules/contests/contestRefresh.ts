@@ -16,7 +16,7 @@ interface ContestSnapshot extends ContestData {
     participants: Record<string, ContestParticipant>;
 }
 
-export async function loadContestSnapshot(id: string, signal: AbortSignal): Promise<ContestSnapshot | undefined> {
+export async function loadContestSnapshots(signal: AbortSignal) {
     const response = await fetch('/activities.html?tab=contests', {
         cache: 'no-store',
         mode: 'same-origin',
@@ -31,7 +31,8 @@ export async function loadContestSnapshot(id: string, signal: AbortSignal): Prom
 
     const { active } = JSON.parse(payload) as { active?: Record<string, ContestSnapshot> | ContestSnapshot[] };
     if (!active || typeof active !== 'object') throw new Error('Contest data is unavailable');
-    return Object.values(active).find(contest => String(contest?.id_contest) === id && !contest.ended);
+    return new Map(Object.values(active).filter(contest => contest?.id_contest != null && !contest.ended)
+        .map(contest => [String(contest.id_contest), contest]));
 }
 
 function createLeaderboardRow(participant: ContestParticipant, extraColumns: number) {

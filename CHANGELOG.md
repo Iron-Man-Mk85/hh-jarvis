@@ -1,5 +1,6 @@
 # Changelog
 
+- **0.12.2** Use Reload beside the contest shortcuts to refresh the selected contest’s rank, reward preview, and leaderboard while keeping your scroll position.
 - **0.12.1**
   - Enable League clubmates and add your club’s Apps Script link to copy a Discord-ready report from the current league. The icon sits to the right of Copy This Week’s League and uses the latest roster.
   - Scroll the artwork and the character thumbnails independently in the art viewer.

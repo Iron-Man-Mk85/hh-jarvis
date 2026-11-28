@@ -6,7 +6,8 @@ import { LS_CONFIG_NAME, lsGet, lsSet, lsRm } from '../../storage';
 import { CONTEST_RELOAD_SCOPE_KEY, CONTEST_SKIPS_KEY, makeRankChoice, pruneContestRanks, readContestDefaults, readContestRank,
     readContestReloadScope, readContestSetting, readContestSkips, saveContestRank, toggleContestSkip,
     type ContestEvent, type ContestKind } from './contestPreferences';
-import { positionContestShortcuts, renderContestShortcuts } from './contestShortcuts';
+import { positionActivityShortcuts } from '../activities/activityReload';
+import { renderContestShortcuts } from './contestShortcuts';
 import { applyContestSnapshot, loadContestSnapshots } from './contestRefresh';
 
 type ContestCategory = ContestKind | ContestEvent;
@@ -797,7 +798,7 @@ export class ContestStart extends HHModule {
         window.addEventListener('resize', () => {
             const canvas = this.list?.closest<HTMLElement>('#contests');
             const bar = canvas?.querySelector<HTMLElement>(':scope > .jarvis-contest-shortcuts');
-            if (canvas && bar) positionContestShortcuts(canvas, bar);
+            if (canvas && bar) positionActivityShortcuts(canvas, bar);
         }, { signal });
         document.body.addEventListener('click', event => {
             const { target } = event;

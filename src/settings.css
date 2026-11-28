@@ -326,7 +326,7 @@ button:is(.jarvis-contest-pin, .jarvis-contest-skip) {
     transform: translateX(-50%);
     pointer-events: none;
 }
-.jarvis-contest-shortcuts {
+.jarvis-activity-shortcuts {
     position: absolute;
     inset-block-start: 1.3rem;
     inset-inline-end: 3rem;
@@ -336,7 +336,7 @@ button:is(.jarvis-contest-pin, .jarvis-contest-skip) {
     gap: .3em;
     transform: translateY(-50%);
 }
-.jarvis-contest-shortcuts button {
+.jarvis-activity-shortcuts button {
     all: unset;
     box-sizing: border-box;
     display: grid;
@@ -355,10 +355,10 @@ button:is(.jarvis-contest-pin, .jarvis-contest-skip) {
     white-space: nowrap;
     cursor: pointer;
 }
-.jarvis-contest-shortcuts button span {
+.jarvis-activity-shortcuts button span {
     font-size: .75em;
 }
-.jarvis-contest-shortcuts button:hover {
+.jarvis-activity-shortcuts button:hover {
     background: color-mix(in srgb, currentColor 18%, transparent);
 }
 .jarvis-contest-shortcuts button[aria-pressed="true"] {
@@ -375,27 +375,27 @@ button:is(.jarvis-contest-pin, .jarvis-contest-skip) {
 .jarvis-contest-shortcuts button.jarvis-contest-shortcut-skipped[aria-pressed="true"] {
     background: #ae3048;
 }
-.jarvis-contest-shortcuts button:focus-visible {
+.jarvis-activity-shortcuts button:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
 }
-.jarvis-contest-shortcuts .jarvis-contest-reload:disabled,
-.jarvis-contest-shortcuts .jarvis-contest-reload[aria-busy="true"] {
+.jarvis-activity-shortcuts .jarvis-activity-reload:disabled,
+.jarvis-activity-shortcuts .jarvis-activity-reload[aria-busy="true"] {
     opacity: .6;
     cursor: default;
 }
-.jarvis-contest-shortcuts .jarvis-contest-reload[aria-busy="true"] strong {
-    animation: jarvis-contest-reload-spin .8s linear infinite;
+.jarvis-activity-shortcuts .jarvis-activity-reload[aria-busy="true"] strong {
+    animation: jarvis-activity-reload-spin .8s linear infinite;
 }
-@keyframes jarvis-contest-reload-spin {
+@keyframes jarvis-activity-reload-spin {
     to { transform: rotate(360deg); }
 }
 @media (prefers-reduced-motion: reduce) {
-    .jarvis-contest-shortcuts .jarvis-contest-reload[aria-busy="true"] strong {
+    .jarvis-activity-shortcuts .jarvis-activity-reload[aria-busy="true"] strong {
         animation: none;
     }
 }
-.jarvis-contest-reload-status:not(:empty) {
+.jarvis-activity-reload-status:not(:empty) {
     position: absolute;
     inset-block-start: calc(100% + .4em);
     inset-inline-end: 0;

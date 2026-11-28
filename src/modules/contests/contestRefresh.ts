@@ -1,4 +1,5 @@
 import type { ContestData } from '../../game-types';
+import { fetchActivities } from '../activities/activityReload';
 
 interface ContestParticipant {
     id_member: string | number;
@@ -17,16 +18,9 @@ interface ContestSnapshot extends ContestData {
 }
 
 export async function loadContestSnapshots(signal: AbortSignal) {
-    const response = await fetch('/activities.html?tab=contests', {
-        cache: 'no-store',
-        mode: 'same-origin',
-        redirect: 'error',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(15000)])
-    });
-    if (!response.ok) throw new Error('Activities request failed');
-
     // Activities embeds the contest roster and its standings in a JSON variable on its own line.
-    const payload = (await response.text()).match(/^[\t ]*var contests\s*=\s*(\{[^\r\n]*\});[\t ]*$/m)?.[1];
+    const html = await fetchActivities('contests', signal);
+    const payload = html.match(/^[\t ]*var contests\s*=\s*(\{[^\r\n]*\});[\t ]*$/m)?.[1];
     if (!payload) throw new Error('Contest data is unavailable');
 
     const { active } = JSON.parse(payload) as { active?: Record<string, ContestSnapshot> | ContestSnapshot[] };

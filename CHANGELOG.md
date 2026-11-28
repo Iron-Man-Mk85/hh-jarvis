@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.13.0**
+  - Choose Reload one or Reload all in Contest startup settings to refresh the open contest or all active contests in place. Expired contests are skipped.
+  - Use Reload on Missions to refresh countdowns and mission status in place. When a mission finishes, you can claim its reward and accept another mission.
 - **0.12.2** Use Reload beside the contest shortcuts to refresh the selected contest’s rank, reward preview, and leaderboard while keeping your scroll position.
 - **0.12.1**
   - Enable League clubmates and add your club’s Apps Script link to copy a Discord-ready report from the current league. The icon sits to the right of Copy This Week’s League and uses the latest roster.

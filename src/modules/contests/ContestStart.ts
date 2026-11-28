@@ -3,11 +3,12 @@ import { HHModule, type ModuleSettings } from '../../HHModule';
 import { $, currentPage } from '../../game';
 import { selectChoice } from '../../settingsChoice';
 import { LS_CONFIG_NAME, lsGet, lsSet, lsRm } from '../../storage';
-import { CONTEST_SKIPS_KEY, makeRankChoice, pruneContestRanks, readContestDefaults, readContestRank,
-    readContestSetting, readContestSkips, saveContestRank, toggleContestSkip,
+import { CONTEST_RELOAD_SCOPE_KEY, CONTEST_SKIPS_KEY, makeRankChoice, pruneContestRanks, readContestDefaults, readContestRank,
+    readContestReloadScope, readContestSetting, readContestSkips, saveContestRank, toggleContestSkip,
     type ContestEvent, type ContestKind } from './contestPreferences';
-import { positionContestShortcuts, renderContestShortcuts } from './contestShortcuts';
-import { applyContestSnapshot, loadContestSnapshot } from './contestRefresh';
+import { positionActivityShortcuts } from '../activities/activityReload';
+import { renderContestShortcuts } from './contestShortcuts';
+import { applyContestSnapshot, loadContestSnapshots } from './contestRefresh';
 
 type ContestCategory = ContestKind | ContestEvent;
 const CONTEST_SHORT_LABELS: Record<ContestCategory, string> = {
@@ -404,38 +405,57 @@ export class ContestStart extends HHModule {
             return { id, name: label, category: category ? CONTEST_SHORT_LABELS[category] : 'Contest', rank,
                 skipped: skipped.has(id) };
         });
-        renderContestShortcuts(canvas, shortcuts, this.getSelectedContestId(list, right), id => this.openShortcut(id),
-            () => this.reloadSelectedContest());
+        renderContestShortcuts(canvas, shortcuts, this.getSelectedContestId(list, right), readContestReloadScope() === 'all',
+            id => this.openShortcut(id), () => this.reloadContests());
     }
 
-    async reloadSelectedContest() {
+    async reloadContests() {
         const { list, right, listeners } = this;
         if (!list || !right || !listeners) return;
-        const id = this.getSelectedContestId(list, right);
-        if (!id) return;
-        const card = list.querySelector<HTMLElement>(`.contest[id_contest="${CSS.escape(id)}"]`);
-        const board = this.getLeaderboardScroller(right, id);
-        if (!card?.querySelector('.contest_header.in_progress') || !board) return;
+        const selected = this.getSelectedContestId(list, right);
+        const reloadAll = readContestReloadScope() === 'all';
+        const activeCards = () => Array.from(list.querySelectorAll<HTMLElement>('.contest[id_contest]:not(.ended)'))
+            .filter(card => card.querySelector('.contest_header.in_progress:not(.ended)'));
+        const targets = activeCards().filter(card => reloadAll || card.getAttribute('id_contest') === selected);
+        if (!targets.length) return;
 
         const { signal } = listeners;
         const isCurrent = () => !signal.aborted && this.list === list && this.right === right &&
-            list.contains(card) && right.contains(board) && list.getClientRects().length > 0 &&
-            getComputedStyle(list).visibility === 'visible' && this.getSelectedContestId(list, right) === id;
+            list.getClientRects().length > 0 && getComputedStyle(list).visibility === 'visible' &&
+            (reloadAll || this.getSelectedContestId(list, right) === selected);
+        const errorMessage = reloadAll ? 'Couldn’t reload the contests. Try again.' : 'Couldn’t reload this contest. Try again.';
         try {
-            const snapshot = await loadContestSnapshot(id, signal);
+            const snapshots = await loadContestSnapshots(signal);
             if (!isCurrent()) return;
-            if (!snapshot) return 'This contest has changed. Reload the page to update the contest list.';
 
             this.stopJump?.();
             this.switchScroll?.stop();
             const listTop = list.scrollTop;
-            const boardTop = board.scrollTop;
-            if (!applyContestSnapshot(snapshot, card, board, this.getOwnRow(board) ?? null)) throw new Error('Contest view changed');
+            const currentId = this.getSelectedContestId(list, right);
+            const currentBoard = currentId && this.getLeaderboardScroller(right, currentId);
+            const boardTop = currentBoard ? currentBoard.scrollTop : 0;
+            const currentCards = activeCards();
+            let changedRoster = reloadAll && snapshots.size !== currentCards.length;
+            let missed = 0;
+            let updated = 0;
+            for (const card of targets) {
+                const id = card.getAttribute('id_contest')!;
+                const snapshot = snapshots.get(id);
+                if (!snapshot || !currentCards.includes(card)) {
+                    changedRoster = true;
+                    continue;
+                }
+                const board = this.getLeaderboardScroller(right, id);
+                if (board && applyContestSnapshot(snapshot, card, board, this.getOwnRow(board) ?? null)) updated++;
+                else missed++;
+            }
             this.scrollInstantly(list, listTop);
-            this.scrollInstantly(board, boardTop);
+            if (currentBoard) this.scrollInstantly(currentBoard, boardTop);
             this.refresh();
+            if (changedRoster) return 'The contest list has changed. Reload the page to update it.';
+            if (missed) return updated ? 'Some contests couldn’t be reloaded. Try again.' : errorMessage;
         } catch {
-            if (isCurrent()) return 'Couldn’t reload this contest. Try again.';
+            if (isCurrent()) return errorMessage;
         }
     }
 
@@ -752,7 +772,8 @@ export class ContestStart extends HHModule {
         const { signal } = this.listeners;
         this.scheduleSkipReset();
         window.addEventListener('storage', event => {
-            if (event.key === null || event.key === `${LS_CONFIG_NAME}${CONTEST_SKIPS_KEY}`) this.refresh();
+            if (event.key === null || [CONTEST_SKIPS_KEY, CONTEST_RELOAD_SCOPE_KEY]
+                .some(key => event.key === LS_CONFIG_NAME + key)) this.refresh();
         }, { signal });
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) return;
@@ -777,7 +798,7 @@ export class ContestStart extends HHModule {
         window.addEventListener('resize', () => {
             const canvas = this.list?.closest<HTMLElement>('#contests');
             const bar = canvas?.querySelector<HTMLElement>(':scope > .jarvis-contest-shortcuts');
-            if (canvas && bar) positionContestShortcuts(canvas, bar);
+            if (canvas && bar) positionActivityShortcuts(canvas, bar);
         }, { signal });
         document.body.addEventListener('click', event => {
             const { target } = event;

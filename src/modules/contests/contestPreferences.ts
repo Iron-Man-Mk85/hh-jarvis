@@ -9,6 +9,7 @@ export type ContestRank = 'top' | 'mine';
 const CONTEST_KINDS = [['daily', 'Daily'], ['event', 'Event']] as const;
 const CONTEST_EVENTS = [['any', 'Any'], ['cbc', 'CbC'], ['ccc', 'CCC'], ['lc', 'LC']] as const;
 const CONTEST_RANKS = [['top', 'Top'], ['mine', 'My rank']] as const;
+const CONTEST_RELOAD_SCOPES = [['one', 'Reload one'], ['all', 'Reload all']] as const;
 
 export type ContestEvent = Exclude<(typeof CONTEST_EVENTS)[number][0], 'any'>;
 
@@ -21,6 +22,11 @@ export function readContestSetting(key: string): unknown {
 }
 
 export const CONTEST_SKIPS_KEY = 'ContestSkips';
+export const CONTEST_RELOAD_SCOPE_KEY = 'ContestReloadScope';
+
+export function readContestReloadScope() {
+    return readContestSetting(CONTEST_RELOAD_SCOPE_KEY) === 'all' ? 'all' : 'one';
+}
 
 function contestSkipDay() {
     const now = new Date();
@@ -100,7 +106,7 @@ export function installContestSettings() {
 
         const fieldset = document.createElement('fieldset');
         fieldset.className = 'jarvis-contest-settings';
-        fieldset.setAttribute('aria-label', 'Contest startup defaults');
+        fieldset.setAttribute('aria-label', 'Contest preferences');
         const save = (key: string, value: string, group: HTMLElement) => {
             try {
                 lsSet(key, value);
@@ -119,17 +125,22 @@ export function installContestSettings() {
             if (save('ContestKind', value, kinds)) showEvents(value);
         });
         const ranks = makeRankChoice('Default leaderboard position', value => save('ContestRankStart', value, ranks));
+        const reloadScopes = makeChoice('Contest reload scope', CONTEST_RELOAD_SCOPES,
+            value => save(CONTEST_RELOAD_SCOPE_KEY, value, reloadScopes));
         const defaults = readContestDefaults();
         selectChoice(kinds, defaults.kind);
         selectChoice(events, defaults.event);
         selectChoice(ranks, defaults.rank);
+        selectChoice(reloadScopes, readContestReloadScope());
         showEvents(defaults.kind);
 
         const kindLabel = document.createElement('div');
         kindLabel.innerHTML = settingHelp('Preferred contest', 'Daily opens the first active daily contest. Event can prefer an event type or follow the game and open the bottom active contest.');
         const rankLabel = document.createElement('div');
         rankLabel.innerHTML = settingHelp('Leaderboard start', 'Open at the top or at your rank. A position chosen on a contest card takes priority.');
-        fieldset.append(kindLabel, kinds, eventLabel, events, rankLabel, ranks);
+        const reloadLabel = document.createElement('div');
+        reloadLabel.innerHTML = settingHelp('Reload scope', 'Reload one refreshes the currently open active contest. Reload all refreshes every active contest, including any that are closed in the list. Expired contests are skipped.');
+        fieldset.append(kindLabel, kinds, eventLabel, events, rankLabel, ranks, reloadLabel, reloadScopes);
         const refreshEnabled = () => fieldset.disabled = !card.classList.contains('enabled');
         refreshEnabled();
         new MutationObserver(refreshEnabled).observe(card, { attributeFilter: ['class'] });

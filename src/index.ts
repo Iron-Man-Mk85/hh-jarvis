@@ -9,6 +9,7 @@ import { RemovePassLock } from './modules/progression/RemovePassLock';
 import { LoveRaidsAddon } from './modules/love-raids/LoveRaidsAddon';
 import { LoveRaidsParser } from './modules/love-raids/LoveRaidsParser';
 import { ActivityParser } from './modules/activities/ActivityParser';
+import { MissionReload } from './modules/activities/MissionReload';
 import { Changelog } from './modules/updates/Changelog';
 import { GameLinks } from './modules/navigation/GameLinks';
 import { MythicPreviewFix } from './modules/events/MythicPreviewFix';
@@ -52,6 +53,7 @@ function runJarvis() {
         new LoveRaidsAddon(),
         new LoveRaidsParser(),
         new ActivityParser(),
+        new MissionReload(),
         new EventExport(),
         new EventArtPreview(),
         changelog,

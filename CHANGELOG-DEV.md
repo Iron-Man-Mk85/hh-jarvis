@@ -1,5 +1,8 @@
 # Development notes
 
+- **0.13.0**
+  - Choose Reload one or Reload all in Contest startup settings. Reload all refreshes active contests and skips expired ones.
+  - Use Reload on the Missions tab to correct the countdowns, see which rewards are ready to claim, and start another mission once the running one finishes.
 - **0.12.2** Use Reload beside the contest shortcuts to update your selected contest’s rank, reward preview, and leaderboard in place.
 - **0.12.1** Find the clubmates icon to the right of Copy This Week's League. The Discord report now includes your own player when your roster entry qualifies.
 - **0.12.0** Enable League clubmates and add your club’s Apps Script link in Jarvis settings. Copy a Discord-ready list from the current league using the latest Google Sheets roster.

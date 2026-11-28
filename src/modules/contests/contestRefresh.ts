@@ -1,4 +1,5 @@
 import type { ContestData } from '../../game-types';
+import { fetchActivities } from '../activities/activityReload';
 
 interface ContestParticipant {
     id_member: string | number;
@@ -16,22 +17,16 @@ interface ContestSnapshot extends ContestData {
     participants: Record<string, ContestParticipant>;
 }
 
-export async function loadContestSnapshot(id: string, signal: AbortSignal): Promise<ContestSnapshot | undefined> {
-    const response = await fetch('/activities.html?tab=contests', {
-        cache: 'no-store',
-        mode: 'same-origin',
-        redirect: 'error',
-        signal: AbortSignal.any([signal, AbortSignal.timeout(15000)])
-    });
-    if (!response.ok) throw new Error('Activities request failed');
-
+export async function loadContestSnapshots(signal: AbortSignal) {
     // Activities embeds the contest roster and its standings in a JSON variable on its own line.
-    const payload = (await response.text()).match(/^[\t ]*var contests\s*=\s*(\{[^\r\n]*\});[\t ]*$/m)?.[1];
+    const html = await fetchActivities('contests', signal);
+    const payload = html.match(/^[\t ]*var contests\s*=\s*(\{[^\r\n]*\});[\t ]*$/m)?.[1];
     if (!payload) throw new Error('Contest data is unavailable');
 
     const { active } = JSON.parse(payload) as { active?: Record<string, ContestSnapshot> | ContestSnapshot[] };
     if (!active || typeof active !== 'object') throw new Error('Contest data is unavailable');
-    return Object.values(active).find(contest => String(contest?.id_contest) === id && !contest.ended);
+    return new Map(Object.values(active).filter(contest => contest?.id_contest != null && !contest.ended)
+        .map(contest => [String(contest.id_contest), contest]));
 }
 
 function createLeaderboardRow(participant: ContestParticipant, extraColumns: number) {

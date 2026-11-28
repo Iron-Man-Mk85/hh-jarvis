@@ -1,6 +1,7 @@
 import type { HHModule } from './HHModule';
 import type { GameReward, RewardArt, RewardResponse } from './modules/art-preview/gameArt';
 import type { GirlAnimationRenderer } from './modules/art-preview/spinePreview';
+import type { MissionData } from './modules/activities/missionRefresh';
 
 type GameId = number | string;
 
@@ -73,6 +74,10 @@ interface GameAjax {
 
 declare global {
     const love_raids: LoveRaid[] | undefined;
+    const GT: { design?: Record<string, string> } | undefined;
+    const IMAGES_URL: string | undefined;
+    const hh_prices: { daily_missions_cost_per_minute?: number } | undefined;
+    const number_format_lang: ((value: number) => string) | undefined;
 
     interface Window extends GameAjax {
         $?: JQueryStatic;
@@ -93,6 +98,8 @@ declare global {
             active?: ContestData[] | Record<string, ContestData>;
             finished?: ContestData[] | Record<string, ContestData>;
         };
+        player_missions?: MissionData[];
+        next_update?: number;
         event_girls?: EventReward[];
         event_data?: {
             identifier?: string;
@@ -110,7 +117,13 @@ declare global {
         };
         Hero?: HeroData;
         shared?: {
-            general?: GameAjax & { hero_page_popup?(options: { id: number; profile_fallback: boolean }): void };
+            general?: GameAjax & {
+                hero_page_popup?(options: { id: number; profile_fallback: boolean }): void;
+                getDocumentHref?(path: string): string;
+                disableButtonIfNotEnoughKobans?(): void;
+            };
+            timer?: { format_time_short?(seconds: number): string };
+            reward?: { newReward?: { multipleSlot?(rewards: unknown[], size: string): string } };
             Hero?: HeroData;
             girl_animation?: GirlAnimationRenderer;
         };

@@ -179,7 +179,31 @@ export class LoveRaidsParser extends HHModule {
     createCopyButton() {
         const button: RaidCopyButton = document.createElement('button');
         button.type = 'button';
-        button.className = 'blue_button_L jarvis-raid-copy';
+        button.classList.add('reminder-copy', 'blue_button_L');
+        button.style.cssText = `
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            width: 32px !important;
+            min-width: 0 !important;
+            height: 32px !important;
+            min-height: 0 !important;
+            padding: 0 !important;
+            border-radius: 50% !important;
+            margin-left: 10px;
+            cursor: pointer;
+            position: absolute;
+            right: 4.5rem;
+            top: 0.2rem;
+            font-size: 18px;
+            line-height: 1;
+            transition: background 0.2s ease;
+        `;
+        button.textContent = '📋';
+        let buttonTitle = 'Click = copy new raids. Shift / Shift + Ctrl available.';
+        button.setAttribute('tooltip', '');
+        button.setAttribute('hh_title', buttonTitle);
 
         const _boundCopyKeyHandler = (e: KeyboardEvent) => this.updateCopyButton(e, button);
         window.addEventListener('keydown', _boundCopyKeyHandler);
@@ -191,27 +215,31 @@ export class LoveRaidsParser extends HHModule {
         return button;
     }
 
-    updateCopyButton(e: Pick<KeyboardEvent, 'shiftKey' | 'ctrlKey'>, button: HTMLButtonElement) {
-        const mode = e.shiftKey ? (e.ctrlKey ? 'clear' : 'from-id') : 'copy';
-        if (button.dataset.copyMode === mode) return;
-        button.dataset.copyMode = mode;
-        const { icon, label, hint } = {
-            copy: { icon: '📋', label: 'Copy new raids', hint: 'Copy new raid rows for Sheets. Shift+click to enter the last saved Raid ID. Shift+Ctrl+click to clear it.' },
-            'from-id': { icon: '✏️', label: 'Copy from ID', hint: 'Enter the last saved Raid ID to copy newer raids.' },
-            clear: { icon: '🗑️', label: 'Clear saved ID', hint: 'Clear the last saved Raid ID for this game.' }
-        }[mode];
-        button.textContent = `${icon} ${label}`;
-        button.title = hint;
-        button.setAttribute('aria-label', label);
+    updateCopyButton(e: Pick<KeyboardEvent, 'shiftKey' | 'ctrlKey'>, button: HTMLElement) {
+        let buttonTitle = '';
+        if (e.shiftKey && e.ctrlKey) {
+            button.style.background = "linear-gradient(180deg, #ff6666 0, #aa0000 100%)"; // red
+            button.textContent = '🗑️';
+            buttonTitle = 'Shift + Ctrl + Click = clear saved ID';
+            button.setAttribute('hh_title', buttonTitle);
+        } else if (e.shiftKey) {
+            button.style.background = "linear-gradient(180deg, #ffdd66 0, #cc9900 100%)"; // yellow
+            button.textContent = '✏️';
+            buttonTitle = 'Shift + Click = prompt for ID.';
+            button.setAttribute('hh_title', buttonTitle);
+        } else {
+            button.style.background = ''; // use the game button fill
+            button.textContent = '📋';
+            buttonTitle = 'Click = copy new raids. Shift / Shift + Ctrl available.';
+            button.setAttribute('hh_title', buttonTitle);
+        }
     }
 
     insertButton() {
         const notificationButton = document.querySelector('#love-raids .button-notification-action.notif_button_s');
         if (!notificationButton || this.button?.isConnected) return;
         this.button ??= this.createCopyButton();
-        const raidTitle = notificationButton.parentElement?.querySelector(':scope > a');
-        if (raidTitle) raidTitle.after(this.button);
-        else notificationButton.before(this.button);
+        notificationButton.before(this.button);
     }
 
     run() {

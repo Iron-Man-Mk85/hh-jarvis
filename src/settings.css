@@ -533,28 +533,6 @@ td[data-jarvis-mark] > a {
     inset-inline-end: .4rem;
     inset-block-end: .4rem;
 }
-#love-raids button.jarvis-raid-copy.blue_button_L {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    width: auto !important;
-    min-width: 0 !important;
-    height: 1.55rem !important;
-    min-height: 0 !important;
-    margin-inline-start: .5rem;
-    padding: .12rem .45rem !important;
-    border-radius: 999px !important;
-    font-size: .9rem;
-    line-height: 1.1;
-    white-space: nowrap;
-}
-#love-raids .jarvis-raid-copy[data-copy-mode="from-id"] {
-    background-image: linear-gradient(to top, #ab6300, #845000);
-}
-#love-raids .jarvis-raid-copy[data-copy-mode="clear"] {
-    background-image: linear-gradient(to top, #b52c38, #831922);
-}
 :is(#home_tab_container, #market_tab_container) > .jarvis-art-launcher {
     align-self: flex-start;
     margin: .35rem;

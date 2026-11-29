@@ -5,7 +5,7 @@ import type { GirlData, LoveRaid } from '../../game-types';
 import { lsGet, lsSet, lsRm } from '../../storage';
 import { getGirlDictionary, getLoveRaids } from './gameData';
 
-type RaidCopyButton = HTMLDivElement & { _boundCopyKeyHandler?: (event: KeyboardEvent) => void };
+type RaidCopyButton = HTMLButtonElement & { _boundCopyKeyHandler?: (event: KeyboardEvent) => void };
 
 function getRaidGirlName(name: string | undefined) {
     const label = name?.trim();
@@ -177,28 +177,9 @@ export class LoveRaidsParser extends HHModule {
     }
 
     createCopyButton() {
-        const button: RaidCopyButton = document.createElement('div');
-        button.classList.add('reminder-copy');
-        button.style.cssText = `
-            background: linear-gradient(180deg, #00aaff 0, #006688 50%, #005577 51%, #00aaff 100%);
-            display: inline-block;
-            width: 32px;
-            height: 32px;
-            border-radius: 50%;
-            margin-left: 10px;
-            cursor: pointer;
-            position: absolute;
-            right: 4.5rem;
-            top: 0.2rem;
-            font-size: 18px;
-            line-height: 32px;
-            text-align: center;
-            transition: background 0.2s ease;
-        `;
-        button.textContent = '📋';
-        let buttonTitle = 'Click = copy new raids. Shift / Shift + Ctrl available.';
-        button.setAttribute('tooltip', '');
-        button.setAttribute('hh_title', buttonTitle);
+        const button: RaidCopyButton = document.createElement('button');
+        button.type = 'button';
+        button.className = 'blue_button_L jarvis-raid-copy';
 
         const _boundCopyKeyHandler = (e: KeyboardEvent) => this.updateCopyButton(e, button);
         window.addEventListener('keydown', _boundCopyKeyHandler);
@@ -210,31 +191,27 @@ export class LoveRaidsParser extends HHModule {
         return button;
     }
 
-    updateCopyButton(e: Pick<KeyboardEvent, 'shiftKey' | 'ctrlKey'>, button: HTMLElement) {
-        let buttonTitle = '';
-        if (e.shiftKey && e.ctrlKey) {
-            button.style.background = "linear-gradient(180deg, #ff6666 0, #aa0000 100%)"; // red
-            button.textContent = '🗑️';
-            buttonTitle = 'Shift + Ctrl + Click = clear saved ID';
-            button.setAttribute('hh_title', buttonTitle);
-        } else if (e.shiftKey) {
-            button.style.background = "linear-gradient(180deg, #ffdd66 0, #cc9900 100%)"; // yellow
-            button.textContent = '✏️';
-            buttonTitle = 'Shift + Click = prompt for ID.';
-            button.setAttribute('hh_title', buttonTitle);
-        } else {
-            button.style.background = "linear-gradient(180deg, #00aaff 0, #006688 50%, #005577 51%, #00aaff 100%)"; // default blue
-            button.textContent = '📋';
-            buttonTitle = 'Click = copy new raids. Shift / Shift + Ctrl available.';
-            button.setAttribute('hh_title', buttonTitle);
-        }
+    updateCopyButton(e: Pick<KeyboardEvent, 'shiftKey' | 'ctrlKey'>, button: HTMLButtonElement) {
+        const mode = e.shiftKey ? (e.ctrlKey ? 'clear' : 'from-id') : 'copy';
+        if (button.dataset.copyMode === mode) return;
+        button.dataset.copyMode = mode;
+        const { icon, label, hint } = {
+            copy: { icon: '📋', label: 'Copy new raids', hint: 'Copy new raid rows for Sheets. Shift+click to enter the last saved Raid ID. Shift+Ctrl+click to clear it.' },
+            'from-id': { icon: '✏️', label: 'Copy from ID', hint: 'Enter the last saved Raid ID to copy newer raids.' },
+            clear: { icon: '🗑️', label: 'Clear saved ID', hint: 'Clear the last saved Raid ID for this game.' }
+        }[mode];
+        button.textContent = `${icon} ${label}`;
+        button.title = hint;
+        button.setAttribute('aria-label', label);
     }
 
     insertButton() {
         const notificationButton = document.querySelector('#love-raids .button-notification-action.notif_button_s');
         if (!notificationButton || this.button?.isConnected) return;
         this.button ??= this.createCopyButton();
-        notificationButton.before(this.button);
+        const raidTitle = notificationButton.parentElement?.querySelector(':scope > a');
+        if (raidTitle) raidTitle.after(this.button);
+        else notificationButton.before(this.button);
     }
 
     run() {

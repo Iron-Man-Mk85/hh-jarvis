@@ -1,5 +1,6 @@
 # Development notes
 
+- **0.13.1** Love Raids export looks up the Girl Name by Girl ID so hidden rewards copy with their real names when HH++ has them.
 - **0.13.0**
   - Choose Reload one or Reload all in Contest startup settings. Reload all refreshes active contests and skips expired ones.
   - Use Reload on the Missions tab to correct the countdowns, see which rewards are ready to claim, and start another mission once the running one finishes.

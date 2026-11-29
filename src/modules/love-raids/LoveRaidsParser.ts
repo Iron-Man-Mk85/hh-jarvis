@@ -7,8 +7,12 @@ import { getGirlDictionary, getLoveRaids } from './gameData';
 
 type RaidCopyButton = HTMLDivElement & { _boundCopyKeyHandler?: (event: KeyboardEvent) => void };
 
+function getRaidGirlName(name: string | undefined) {
+    const label = name?.trim();
+    return label?.toLowerCase() === 'mysterious girl' ? undefined : label;
+}
+
 export class LoveRaidsParser extends HHModule {
-    private girlDict: ReadonlyMap<string, GirlData> | null = null;
     private button: RaidCopyButton | null = null;
     private observer: MutationObserver | null = null;
 
@@ -62,12 +66,12 @@ export class LoveRaidsParser extends HHModule {
         } else return "O";
     }
 
-    formatEventRow(event: LoveRaid) {
+    formatEventRow(event: LoveRaid, girlDict: ReadonlyMap<string, GirlData> | null) {
         const durationHours = Math.floor(Number(event.event_duration_seconds) / 3600);
         const duration = `${durationHours} hours`;
 
-        const girl = this.girlDict?.get(String(event.id_girl)) || {};
-        const name = event.girl_data?.name || girl.name || 'Unknown';
+        const girl = girlDict?.get(String(event.id_girl)) || {};
+        const name = getRaidGirlName(girl.name) || getRaidGirlName(event.girl_data?.name) || 'Unknown';
         const rarity = event.girl_data?.rarity || girl.rarity || 'N/A';
         const grade = event.girl_data?.nb_grades ?? girl.grade ?? 0;
 
@@ -151,16 +155,14 @@ export class LoveRaidsParser extends HHModule {
             return;
         }
 
-        if (!this.girlDict && filteredData.some(({ girl_data }) => !girl_data?.name || !girl_data.rarity || girl_data.nb_grades == null)) {
-            this.girlDict = await getGirlDictionary();
-            if (!this.hasRun) return;
-            if (!this.girlDict) {
-                alert('⚠️ Some raid details are missing and the HH++ girl dictionary could not be loaded. The last saved ID was kept.');
-                return;
-            }
+        const girlDict = await getGirlDictionary();
+        if (!this.hasRun) return;
+        if (!girlDict && filteredData.some(({ girl_data }) => !getRaidGirlName(girl_data?.name) || !girl_data?.rarity || girl_data.nb_grades == null)) {
+            alert('⚠️ Some raid details are missing and the HH++ girl dictionary could not be loaded. The last saved ID was kept.');
+            return;
         }
 
-        const formattedData = filteredData.map(this.formatEventRow.bind(this)).join("\n");
+        const formattedData = filteredData.map(event => this.formatEventRow(event, girlDict)).join("\n");
 
         if (!await this.copyToClipboard(formattedData)) {
             alert('❌ Could not copy the raids. The last saved ID was kept.');

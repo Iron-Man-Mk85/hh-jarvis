@@ -1,5 +1,8 @@
 # Development notes
 
+- **0.14.3**
+  - League reload updates opponent data and leaves predictions to the installed simulator.
+  - Keep League Tracker’s Shield, Stun, Reflect, and Execute badges in the Team column when reloading opponents.
 - **0.14.2**
   - The reload arrow beside Total Power no longer shifts the label.
   - Both reload arrows use the open opponent’s pre-battle stats and skills with HH Battle Simulator v4. Bulk reload keeps detailed results for other opponents whose roster data is unchanged.

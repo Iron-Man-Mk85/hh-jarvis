@@ -1,13 +1,5 @@
-import type { LeagueFighter, LeagueOpponent, LeagueSimulation, LeagueSimulationResult, LeagueTeam } from '../../game-types';
-import { hasLeagueTeam, leagueId, type LeagueMatchup } from './leagueRefreshData';
-
-export type LeagueSimulationView = {
-    points: number;
-    chance: number;
-    guaranteed: boolean;
-    alwaysWin: boolean;
-    neverWin: boolean;
-};
+import type { LeagueOpponent, LeagueTeam } from '../../game-types';
+import { hasLeagueTeam, leagueId } from './leagueRefreshData';
 
 const teamThemeFallback = '/pictures/girls_elements/Multicolored.png';
 const statIds = ['player_attack_stat', 'player_defence_stat', 'player_ego_stat', 'player_harmony_stat'];
@@ -102,93 +94,4 @@ export function updateLeagueRow(row: HTMLElement, opponent: LeagueOpponent, boos
         opponent.power = Number(player.team.power_display);
         updateText(power, formatNumber(opponent.power));
     }
-}
-
-function simulationView(result: LeagueSimulationResult): LeagueSimulationView {
-    return { points: result.avgPoints, chance: result.chance, guaranteed: result.minPoints >= 25,
-        alwaysWin: result.alwaysWin, neverWin: result.neverWin };
-}
-
-export async function calculateLeagueSimulation(opponent: LeagueOpponent, matchup?: LeagueMatchup):
-    Promise<{ data: LeagueSimulation; view: LeagueSimulationView } | undefined> {
-    const team = opponent.player?.team;
-    if (!team || !opponent.sim) return;
-
-    const { HHBattleSimulator, HHPlusPlus } = window;
-    const previous = opponent.sim.forSim;
-    if (matchup && HHBattleSimulator?.simulateFromFightersEx) {
-        // The simulator uses the same fighter input on the game's pre-battle page.
-        const result = await HHBattleSimulator.simulateFromFightersEx('Full', matchup.hero, matchup.opponent);
-        if (!Number.isFinite(result.avgPoints) || !Number.isFinite(result.chance)) throw new Error('League simulation failed');
-        return {
-            data: {
-                ...opponent.sim,
-                points: result.pointsTable,
-                win: result.chance,
-                scoreClass: result.chance > 0.9 ? 'plus' : result.chance < 0.5 ? 'minus' : 'close',
-                forSim: {
-                    playerTeam: matchup.hero.team,
-                    opponentTeam: matchup.opponent.team,
-                    mythicBoosterMultiplier: previous?.mythicBoosterMultiplier,
-                    hasAssumptions: false,
-                    result: Promise.resolve(result),
-                    battleTable: 'Calculated from this matchup’s pre-battle stats and skills.'
-                }
-            },
-            view: simulationView(result)
-        };
-    }
-
-    const playerTeam = previous?.playerTeam;
-    if (HHBattleSimulator && playerTeam) {
-        const multiplier = previous.mythicBoosterMultiplier;
-        const result = await HHBattleSimulator.simulateFromTeams(playerTeam, team, multiplier);
-        return {
-            data: { ...opponent.sim, forSim: { playerTeam, opponentTeam: team, mythicBoosterMultiplier: multiplier } },
-            view: simulationView(result)
-        };
-    }
-
-    const { League, Simulator, Helpers } = HHPlusPlus;
-    const player = Helpers.lsGet?.('HHPlusPlusPlayerData') as LeagueFighter | undefined;
-    if (!League || !Simulator || !player) return;
-    const result = new Simulator(new League(true, player, opponent).extract()).run();
-    if (!result.points || !Number.isFinite(result.win)) return;
-    const points = Object.entries(result.points).reduce((sum, [score, chance]) => sum + Number(score) * chance, 0);
-    return { data: result, view: { points, chance: result.win!, guaranteed: result.points[25] === 1,
-        alwaysWin: result.win === 1, neverWin: result.win === 0 } };
-}
-
-function formatSimValue(value: number, digits: number) {
-    const scale = 10 ** digits;
-    // Round one extra digit before truncating so floating point noise does not change the displayed result.
-    return (Math.trunc(Math.round(value * scale * 10) / 10) / scale).toLocaleString();
-}
-
-export function updateLeagueSimulationCell(row: HTMLElement, opponent: LeagueOpponent, result: LeagueSimulationView) {
-    const column = row.querySelector('[column="power"]');
-    const sim = column?.querySelector('.sim-column');
-    if (sim) {
-        const percentage = result.chance * 100;
-        const points = formatSimValue(result.points, result.points > 24.9 ? 3 : 2);
-        const chance = `${formatSimValue(percentage, percentage >= 10 ? 1 : percentage >= 0.01 ? 2 : 3)}%`;
-        const values = sim.classList.contains('sim-column-small') ? Array.from(sim.children) : [sim];
-        [points, chance].forEach((value, index) => {
-            const cell = values[index];
-            if (!cell) return;
-            const mark = cell.querySelector('.sim-mark');
-            if (mark) {
-                mark.toggleAttribute('hidden', index === 0 ? !result.guaranteed : !result.alwaysWin && !result.neverWin);
-                mark.classList.toggle('xUncheck_mix_icn', index === 1 && result.neverWin);
-                mark.classList.toggle('vCheck_mix_icn', index === 0 || result.alwaysWin);
-            }
-            updateText(cell, value);
-        });
-    } else {
-        const points = result.points.toLocaleString(undefined, { maximumFractionDigits: 2 });
-        const chance = result.chance.toLocaleString(undefined, { style: 'percent', maximumFractionDigits: 2 });
-        updateText(column?.querySelector('.matchRating-expected .matchRating-value') ?? null, points);
-        updateText(column?.querySelector('.matchRating-win-chance .matchRating-value') ?? null, chance);
-    }
-    opponent.power = result.points;
 }

@@ -73,8 +73,6 @@ export interface LeagueFighter {
     team?: LeagueTeam;
 }
 
-export type LeagueBattleFighter = LeagueFighter & Required<Pick<LeagueFighter, 'damage' | 'defense' | 'remaining_ego' | 'chance' | 'team'>>;
-
 export interface LeagueTeam {
     caracs: { damage: number; defense: number; ego: number; chance: number };
     total_power: GameId;
@@ -97,29 +95,7 @@ export interface LeagueOpponent {
     match_history_sorting?: number;
     can_fight?: number;
     power?: number;
-    sim?: LeagueSimulation;
-}
-
-export interface LeagueSimulation {
-    win?: number;
-    points?: number[];
-    scoreClass?: 'plus' | 'close' | 'minus';
-    forSim?: {
-        playerTeam: LeagueTeam;
-        opponentTeam: LeagueTeam;
-        mythicBoosterMultiplier?: number;
-        result?: Promise<LeagueSimulationResult>;
-        battleTable?: string;
-        hasAssumptions?: boolean;
-    };
-}
-
-export interface LeagueSimulationResult {
-    avgPoints: number;
-    chance: number;
-    alwaysWin: boolean;
-    neverWin: boolean;
-    minPoints: number;
+    sim?: unknown;
 }
 
 interface GameAjax {
@@ -147,10 +123,7 @@ declare global {
                 doWhenSelectorAvailable(selector: string, callback: () => void): void;
                 getGirlDictionary(): Promise<ReadonlyMap<string, GirlData>>;
                 getHref(path: string): string;
-                lsGet?(key: string): unknown;
             };
-            League?: new (isMainLeague: boolean, hero: LeagueFighter, opponent: LeagueOpponent) => { extract(): unknown };
-            Simulator?: new (battlers: unknown) => { run(): LeagueSimulation };
         };
         contests?: {
             active?: ContestData[] | Record<string, ContestData>;
@@ -189,14 +162,7 @@ declare global {
             girl_animation?: GirlAnimationRenderer;
         };
         opponents_list?: LeagueOpponent[];
-        opponent_fighter?: LeagueOpponent;
-        hero_data?: LeagueFighter;
         number_reduce?(value: number): string;
-        HHBattleSimulator?: {
-            simulateFromTeams(player: LeagueTeam, opponent: LeagueTeam, multiplier?: number): Promise<LeagueSimulationResult>;
-            simulateFromFightersEx?(mode: 'Full', player: LeagueBattleFighter, opponent: LeagueBattleFighter):
-                Promise<LeagueSimulationResult & { pointsTable: number[] }>;
-        };
         current_tier_number?: number | string;
         max_league?: number | string;
     }

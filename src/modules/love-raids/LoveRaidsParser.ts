@@ -15,6 +15,8 @@ function getRaidGirlName(name: string | undefined) {
 export class LoveRaidsParser extends HHModule {
     private button: RaidCopyButton | null = null;
     private observer: MutationObserver | null = null;
+    private feedback: HTMLSpanElement | null = null;
+    private feedbackTimer?: number;
 
     /*
     * Raid ID, Announcement Type, Background ID, Event Name, Start Datetime,
@@ -115,65 +117,59 @@ export class LoveRaidsParser extends HHModule {
         }
     }
 
-    async handleCopyClick(evt: MouseEvent) {
+    async handleCopyClick(evt: MouseEvent, button: RaidCopyButton) {
         const storageKey = 'LastSavedRaidID';
 
         // Shift + Ctrl + Click → clear stored ID
         if (evt.shiftKey && evt.ctrlKey) {
-            const confirmClear = confirm('⚠️ Do you want to clear the saved last raid ID for this site?');
-            if (confirmClear) {
-                lsRm(storageKey);
-                alert('✅ Last saved ID cleared.');
-            }
-            return;
+            if (!confirm('⚠️ Do you want to clear the saved last raid ID for this site?')) return;
+            lsRm(storageKey);
+            return 'Saved Raid ID cleared';
         }
 
         // Load raids
         const localLoveRaids = getLoveRaids();
-        if (!localLoveRaids.length) {
-            alert('⚠️ No love_raids found on this page.');
-            return;
-        }
+        if (!localLoveRaids.length) return 'No raid data on this page';
 
         let lastSavedIdNumber = parseInt(String(lsGet(storageKey)), 10);
 
         // If Shift is held OR no saved ID exists → ask again
         if (isNaN(lastSavedIdNumber) || evt.shiftKey) {
             const lastSavedId = prompt('Please enter the last saved ID:');
-            lastSavedIdNumber = parseInt(String(lastSavedId), 10);
+            if (lastSavedId === null) return;
+            lastSavedIdNumber = parseInt(lastSavedId, 10);
 
-            if (isNaN(lastSavedIdNumber)) {
-                alert('❌ Invalid ID entered. Please enter a valid number.');
-                return;
-            }
+            if (isNaN(lastSavedIdNumber)) return 'Invalid Raid ID';
         }
 
         // Filter new events
         const filteredData = localLoveRaids.filter(event => Number(event.id_raid) > lastSavedIdNumber);
-        if (!filteredData.length) {
-            alert(`ℹ️ No new events found with ID greater than ${lastSavedIdNumber}`);
-            return;
-        }
+        if (!filteredData.length) return `No raids after ID ${lastSavedIdNumber}`;
 
         const girlDict = await getGirlDictionary();
-        if (!this.hasRun) return;
+        if (this.button !== button) return;
         if (!girlDict && filteredData.some(({ girl_data }) => !getRaidGirlName(girl_data?.name) || !girl_data?.rarity || girl_data.nb_grades == null)) {
-            alert('⚠️ Some raid details are missing and the HH++ girl dictionary could not be loaded. The last saved ID was kept.');
-            return;
+            return 'HH++ raid details unavailable. Saved ID kept.';
         }
 
         const formattedData = filteredData.map(event => this.formatEventRow(event, girlDict)).join("\n");
 
-        if (!await this.copyToClipboard(formattedData)) {
-            alert('❌ Could not copy the raids. The last saved ID was kept.');
-            return;
-        }
+        if (!await this.copyToClipboard(formattedData)) return 'Copy failed. Saved ID kept.';
+        if (this.button !== button) return;
 
         // Save highest ID
         const maxId = Math.max(...filteredData.map(e => Number(e.id_raid)));
         lsSet(storageKey, maxId);
 
-        alert('✅ Data copied to clipboard! You can now paste it into GSheets.');
+        return `${filteredData.length} ${filteredData.length === 1 ? 'raid' : 'raids'} copied`;
+    }
+
+    private showCopyFeedback(message: string) {
+        const feedback = this.feedback;
+        if (!feedback) return;
+        clearTimeout(this.feedbackTimer);
+        feedback.textContent = message;
+        this.feedbackTimer = window.setTimeout(() => { feedback.textContent = ''; }, 4500);
     }
 
     createCopyButton() {
@@ -200,17 +196,25 @@ export class LoveRaidsParser extends HHModule {
             line-height: 1;
             transition: background 0.2s ease;
         `;
-        button.textContent = '📋';
-        let buttonTitle = 'Click = copy new raids. Shift / Shift + Ctrl available.';
         button.setAttribute('tooltip', '');
-        button.setAttribute('hh_title', buttonTitle);
 
         const _boundCopyKeyHandler = (e: KeyboardEvent) => this.updateCopyButton(e, button);
         window.addEventListener('keydown', _boundCopyKeyHandler);
         window.addEventListener('keyup', _boundCopyKeyHandler);
         // store handler reference so callers can remove listeners if button is removed later
         button._boundCopyKeyHandler = _boundCopyKeyHandler;
-        button.onclick = (e) => this.handleCopyClick(e);
+        button.onclick = async (e) => {
+            if (button.disabled) return;
+            button.disabled = true;
+            try {
+                const message = await this.handleCopyClick(e, button);
+                if (message && this.button === button) this.showCopyFeedback(message);
+            } catch {
+                if (this.button === button) this.showCopyFeedback('Could not finish exporting raids');
+            } finally {
+                button.disabled = false;
+            }
+        };
         this.updateCopyButton({ shiftKey: false, ctrlKey: false }, button);
         return button;
     }
@@ -219,30 +223,35 @@ export class LoveRaidsParser extends HHModule {
         let buttonTitle = '';
         if (e.shiftKey && e.ctrlKey) {
             button.style.background = "linear-gradient(180deg, #ff6666 0, #aa0000 100%)"; // red
+            button.style.boxShadow = '0 3px rgba(13, 22, 25, .35), inset 0 3px #ffc2c2';
             button.textContent = '🗑️';
             buttonTitle = 'Shift + Ctrl + Click = clear saved ID';
             button.setAttribute('hh_title', buttonTitle);
         } else if (e.shiftKey) {
-            button.style.boxShadow = '0 3px rgba(13, 22, 25, .35), inset 0 3px #ffc2c2';
             button.style.background = "linear-gradient(180deg, #ffdd66 0, #cc9900 100%)"; // yellow
+            button.style.boxShadow = '0 3px rgba(13, 22, 25, .35), inset 0 3px #fff0b3';
             button.textContent = '✏️';
             buttonTitle = 'Shift + Click = prompt for ID.';
             button.setAttribute('hh_title', buttonTitle);
         } else {
-            button.style.boxShadow = '0 3px rgba(13, 22, 25, .35), inset 0 3px #fff0b3';
             button.style.background = ''; // use the game button fill
+            button.style.boxShadow = '';
             button.textContent = '📋';
             buttonTitle = 'Click = copy new raids. Shift / Shift + Ctrl available.';
             button.setAttribute('hh_title', buttonTitle);
         }
-            button.style.boxShadow = '';
     }
 
     insertButton() {
         const notificationButton = document.querySelector('#love-raids .button-notification-action.notif_button_s');
         if (!notificationButton || this.button?.isConnected) return;
         this.button ??= this.createCopyButton();
-        notificationButton.before(this.button);
+        if (!this.feedback) {
+            this.feedback = document.createElement('span');
+            this.feedback.className = 'jarvis-raid-copy-feedback';
+            this.feedback.setAttribute('role', 'status');
+        }
+        notificationButton.before(this.feedback, this.button);
     }
 
     run() {
@@ -264,6 +273,9 @@ export class LoveRaidsParser extends HHModule {
         }
         this.button?.remove();
         this.button = null;
+        clearTimeout(this.feedbackTimer);
+        this.feedback?.remove();
+        this.feedback = null;
         this.hasRun = false;
     }
 }

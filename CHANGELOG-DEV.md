@@ -1,5 +1,6 @@
 # Development notes
 
+- **0.13.4** Love Raids export shows how many raids were copied beside the clipboard icon. The button’s top highlight matches its Shift and Shift+Ctrl colors.
 - **0.13.3** Restore the original Love Raids copy icon and position with the game’s blue button style.
 - **0.13.2** Find Copy new raids beside the Love Raid title, with the same button style as other Jarvis export controls. Hold Shift or Shift+Ctrl to see the saved-ID actions.
 - **0.13.1** Love Raids export looks up the Girl Name by Girl ID so hidden rewards copy with their real names when HH++ has them.

@@ -100,6 +100,7 @@ function isPachinkoPlay(data: unknown) {
 
 export class PachinkoOverview extends HHModule {
     private root: HTMLElement | null = null;
+    private shell: HTMLElement | null = null;
     private panel: HTMLElement | null = null;
     private style: HTMLStyleElement | null = null;
     private list: HTMLTableSectionElement | null = null;
@@ -182,26 +183,32 @@ export class PachinkoOverview extends HHModule {
         this.artwork?.destroy();
         this.artwork = null;
         this.toggle?.remove();
-        this.panel?.remove();
+        this.shell?.remove();
         this.style?.remove();
-        this.root = this.panel = this.style = this.list = this.status = this.toggle = null;
+        this.root = this.shell = this.panel = this.style = this.list = this.status = this.toggle = null;
         this.signature = '';
         this.buttons = [];
         this.observedPayments.clear();
     }
 
     private mount(root: HTMLElement) {
+        const shell = document.createElement('div');
+        shell.id = 'jarvis-pachinko-shell';
+        shell.className = 'general_tabs';
         const panel = document.createElement('div');
         panel.id = 'jarvis-pachinko-overview';
+        panel.className = 'base_block lead_wrapper';
         panel.setAttribute('role', 'region');
         panel.setAttribute('aria-label', 'Pachinko orb list');
         panel.innerHTML = `
-            <h2>Pachinko</h2>
+            <div class="jarvis-pachinko-header"><h2>Pachinko</h2></div>
             <div class="jarvis-pachinko-content">
                 <table><thead><tr><th scope="col">Machine</th><th scope="col">Play</th></tr></thead><tbody></tbody></table>
             </div>
             <p class="jarvis-pachinko-status" role="status"></p>`;
+        shell.append(panel);
         this.root = root;
+        this.shell = shell;
         this.panel = panel;
         this.list = panel.querySelector('tbody')!;
         this.status = panel.querySelector('.jarvis-pachinko-status')!;
@@ -216,17 +223,28 @@ export class PachinkoOverview extends HHModule {
         this.style.textContent = css;
         document.head.append(this.style);
         // The game styles sections inside the canvas as flex items.
-        root.after(panel, this.toggle);
+        root.after(shell);
         this.setOpen(true);
     }
 
     private setOpen(open: boolean) {
         if (!this.panel || !this.toggle) return;
+        const hadFocus = document.activeElement === this.toggle;
         this.panel.hidden = !open;
         this.toggle.setAttribute('aria-expanded', String(open));
         this.toggle.textContent = open ? 'Original view' : 'Orb list';
         document.body.classList.toggle(overviewClass, open);
+        this.dockToggle();
+        if (hadFocus) this.toggle.focus({ preventScroll: true });
         if (!open) this.artwork?.close();
+    }
+
+    private dockToggle() {
+        if (!this.panel || !this.toggle) return;
+        const target = this.panel.hidden
+            ? this.root?.querySelector(':scope > .playing-zone')
+            : this.panel.querySelector(':scope > .jarvis-pachinko-header');
+        if (target && this.toggle.parentElement !== target) target.append(this.toggle);
     }
 
     private getNativeButton(machine: Machine, slot: number, orb: string) {
@@ -358,6 +376,7 @@ export class PachinkoOverview extends HHModule {
             return;
         }
         if (!this.panel) this.mount(root);
+        this.dockToggle();
         const signature = JSON.stringify(machines.map(({ index, type, title, games, images }) =>
             [index, type, title, games.map(game => [game.orbs_name, game.games_number, game.button_type === -1]), images]));
         if (signature !== this.signature) {

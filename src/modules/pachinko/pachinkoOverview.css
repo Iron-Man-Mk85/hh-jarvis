@@ -5,6 +5,8 @@ body.jarvis-pachinko-orb-list > #content-unscaled:has(> .choosing-pachinko-game:
     pointer-events: none !important;
 }
 
+#contains_all #jarvis-pachinko-shell { display: contents; }
+
 #contains_all #jarvis-pachinko-overview {
     position: absolute;
     z-index: 1;
@@ -13,13 +15,11 @@ body.jarvis-pachinko-orb-list > #content-unscaled:has(> .choosing-pachinko-game:
     display: flex;
     flex-direction: column;
     inline-size: min(96%, 41rem);
-    margin-inline: auto;
+    block-size: auto;
+    margin: 0 auto;
     padding: 0.65rem 0.85rem;
     box-sizing: border-box;
-    background: rgb(0 0 0 / 92%);
-    border: 2px solid rgb(0 0 0 / 80%);
-    border-radius: 7px;
-    box-shadow: 0 3px 0 rgb(0 0 0 / 60%);
+    border: 2px solid #ff9900;
     text-align: start;
 }
 
@@ -29,24 +29,29 @@ body.jarvis-pachinko-orb-list > #content-unscaled:has(> .choosing-pachinko-game:
 }
 
 #contains_all #jarvis-pachinko-toggle {
-    position: absolute;
-    z-index: 2;
-    inset-block-start: 0.65rem;
-    inset-inline-end: 4.75rem;
     min-block-size: 1.8rem;
     padding-inline: 0.65rem;
     font: inherit;
     font-size: 0.8rem;
 }
 
-body.jarvis-pachinko-orb-list #contains_all #jarvis-pachinko-toggle {
-    inset-block-start: 1.425rem;
-    inset-inline-end: calc(max(2%, (100% - 41rem) / 2) + 0.975rem);
+#pachinko_whole .playing-zone > #jarvis-pachinko-toggle {
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-start: 3.75rem;
+    z-index: 2;
+}
+
+#jarvis-pachinko-overview .jarvis-pachinko-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-bottom: 0.35rem;
 }
 
 #jarvis-pachinko-overview h2 {
-    min-block-size: 1.8rem;
-    margin: 0 7rem 0.35rem 0;
+    margin: 0;
     font-size: 1.25rem;
     text-align: start;
 }

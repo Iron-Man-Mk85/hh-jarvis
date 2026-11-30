@@ -277,6 +277,14 @@ button:is(.jarvis-contest-pin, .jarvis-contest-skip) {
 .jarvis-league-reload-all {
     margin-inline-start: 0.45rem;
 }
+.jarvis-league-reload-compact {
+    position: absolute;
+    left: var(--jarvis-filter-left);
+    top: var(--jarvis-filter-center);
+    translate: calc(-100% - 0.35rem) -50%;
+    z-index: 3;
+    margin: 0;
+}
 #leagues .league_opponent .average-lvl:has(> .jarvis-league-reload-one) {
     position: relative;
 }
@@ -338,6 +346,10 @@ button:is(.jarvis-contest-pin, .jarvis-contest-skip) {
     color: #fff;
     clip-path: none;
     pointer-events: none;
+}
+.jarvis-league-reload-compact[data-result="error"] > [role="status"]:not(:empty) {
+    left: auto;
+    right: calc(100% + 0.25rem);
 }
 .jarvis-league-reload-one[data-result="error"] > [role="status"]:not(:empty) {
     inset-inline-start: 50%;

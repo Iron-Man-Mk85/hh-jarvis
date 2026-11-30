@@ -275,8 +275,14 @@ button:is(.jarvis-contest-pin, .jarvis-contest-skip) {
 .jarvis-league-reload-all {
     margin-inline-start: 0.45rem;
 }
+#leagues .league_opponent .average-lvl:has(> .jarvis-league-reload-one) {
+    position: relative;
+}
 .jarvis-league-reload-one {
-    margin-inline-end: 0.35rem;
+    position: absolute;
+    inset-inline-end: calc(100% + 0.35rem);
+    inset-block-start: 50%;
+    translate: 0 -50%;
 }
 #leagues .jarvis-league-reload > button {
     display: inline-grid;

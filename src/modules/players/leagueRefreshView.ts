@@ -1,4 +1,4 @@
-import type { LeagueOpponent, LeagueTeam } from '../../game-types';
+import type { LeagueBooster, LeagueOpponent, LeagueTeam } from '../../game-types';
 import { hasLeagueTeam, leagueId } from './leagueRefreshData';
 
 const teamThemeFallback = '/pictures/girls_elements/Multicolored.png';
@@ -16,8 +16,58 @@ function updateText(element: Element | null, value: string) {
     else element.prepend(value);
 }
 
-export function boosterSignature(boosters: LeagueOpponent['boosters']) {
-    return JSON.stringify(boosters?.map(({ expiration, ...booster }) => booster.lifetime == null ? { expiration, ...booster } : booster));
+function withBoosterProgress(slot: HTMLElement, booster: LeagueBooster) {
+    const charges = booster.item?.rarity === 'mythic';
+    const remaining = Number(charges ? booster.usages_remaining : booster.expiration);
+    const duration = Number(booster.item?.duration);
+    const maximum = charges ? Number(booster.item?.default_usages) : duration === 1440 ? 86400 : duration;
+    if (!Number.isFinite(remaining) || !Number.isFinite(maximum) || maximum <= 0) return slot;
+
+    const fraction = Math.max(0, Math.min(1, remaining / maximum));
+    const ring = document.createElement('div');
+    ring.className = 'circular-progress';
+    const circle = document.createElement('div');
+    circle.className = 'circle';
+    const color = fraction > 0.5 ? 'green' : fraction > 0.2 ? 'yellow' : 'red';
+    for (const [side, degrees] of [['left', Math.max(0, fraction * 360 - 180)],
+        ['right', Math.min(180, fraction * 360)]] as const) {
+        const bar = document.createElement('div');
+        bar.className = `circle-bar ${side}`;
+        bar.classList.toggle('flashing', fraction === 0);
+        const fill = document.createElement('div');
+        fill.className = fraction ? `progress ${color}` : 'progress';
+        fill.style.transform = `rotate(${degrees}deg)`;
+        bar.append(fill);
+        circle.append(bar);
+    }
+    slot.classList.toggle('expired', fraction === 0);
+    ring.append(circle, slot);
+    return ring;
+}
+
+function updateBoosters(row: HTMLElement, boosters: LeagueBooster[]) {
+    const slots = row.querySelector('[column="boosters"] .boosters');
+    const rewards = window.shared?.reward?.newReward;
+    if (!slots || !rewards?.slot) return;
+    // HH++ adds the meters on table creation. Reapply its presentation for the new slots in this row.
+    const league = row.closest('#leagues');
+    const showProgress = !!league?.querySelector('#league_filter, .league_table .boosters .circular-progress');
+    const template = document.createElement('template');
+    const fragment = document.createDocumentFragment();
+    for (const booster of boosters) {
+        template.innerHTML = rewards.slot(booster, 'xs');
+        const slot = template.content.querySelector<HTMLElement>('.slot');
+        if (!slot) return;
+        const expiry = new Date(Number(booster.lifetime) * 1000);
+        if (expiry.getTime() > 0) {
+            const time = expiry.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+            slot.setAttribute('additional-tooltip-info', JSON.stringify({
+                additionalText: `<span class="booster-expire">Ends at <span class="orange">${time}</span></span>`
+            }));
+        }
+        fragment.append(showProgress ? withBoosterProgress(slot, booster) : slot);
+    }
+    slots.replaceChildren(fragment);
 }
 
 function updateTeam(row: HTMLElement, team: LeagueTeam) {
@@ -51,13 +101,31 @@ export function updateLeagueRow(row: HTMLElement, opponent: LeagueOpponent, boos
     const score = Number(opponent.player_league_points);
     if (opponent.place != null) updateText(row.querySelector('[column="place"]'), String(opponent.place));
     if (Number.isFinite(score)) updateText(row.querySelector('[column="player_league_points"]'), formatNumber(score));
-    if (player.level != null) updateText(row.querySelector('[column="level"]'), String(player.level));
+    const avatar = row.querySelector('[column="nickname"] .square-avatar-wrapper');
+    if (player.level != null) {
+        const level = String(player.level);
+        updateText(row.querySelector('[column="level"]'), level);
+        const overlay = avatar?.querySelector(':scope > div[style*="position: absolute"]');
+        if (overlay && /^\d+$/.test(overlay.textContent?.trim() ?? '')) updateText(overlay, level);
+    }
+    const portrait = avatar?.querySelector('img');
+    if (portrait && player.ico && portrait.getAttribute('src') !== player.ico) portrait.src = player.ico;
     if (player.nickname != null) updateText(row.querySelector('.nickname[id-member]'), player.nickname);
+    const flag = row.querySelector('[column="nickname"] .country');
+    if (flag && opponent.country && /^[a-z0-9_-]+$/i.test(opponent.country)) {
+        const countryClass = 'country-' + opponent.country.toLowerCase();
+        const currentClass = Array.from(flag.classList).find(name => name.startsWith('country-'));
+        if (currentClass !== countryClass) {
+            if (currentClass) flag.classList.remove(currentClass);
+            flag.classList.add(countryClass);
+        }
+        if (opponent.country_text != null) flag.setAttribute('hh_title', opponent.country_text);
+    }
 
     const change = row.querySelector('[column="change"]');
     const direction = opponent.change;
     if (change && direction != null) {
-        let icon = change.querySelector('.change_icn');
+        let icon = row.querySelector('.change_icn');
         if (direction === 'up' || direction === 'down') {
             if (!icon) {
                 icon = document.createElement('span');
@@ -84,11 +152,7 @@ export function updateLeagueRow(row: HTMLElement, opponent: LeagueOpponent, boos
         if (!opponent.can_fight) row.querySelector('[column="can_fight"] a')?.remove();
     }
 
-    const slots = row.querySelector('[column="boosters"] .boosters');
-    const rewards = window.shared?.reward?.newReward;
-    if (boostersChanged && slots && rewards?.slot && opponent.boosters) {
-        slots.innerHTML = opponent.boosters.map(booster => rewards.slot?.(booster, 'xs')).join('');
-    }
+    if (boostersChanged && opponent.boosters) updateBoosters(row, opponent.boosters);
     const power = row.querySelector('[column="power"]');
     if (power && !opponent.sim && !power.children.length && Number.isFinite(Number(player.team.power_display))) {
         opponent.power = Number(player.team.power_display);

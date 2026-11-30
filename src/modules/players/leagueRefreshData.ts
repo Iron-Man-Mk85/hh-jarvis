@@ -1,4 +1,4 @@
-import type { LeagueFighter, LeagueMatch, LeagueOpponent, LeagueTeam } from '../../game-types';
+import type { LeagueFighter, LeagueOpponent, LeagueTeam } from '../../game-types';
 
 export function leagueId(opponent?: LeagueOpponent) {
     return String(opponent?.player?.id_fighter ?? '');
@@ -9,7 +9,8 @@ export function hasLeagueTeam(player?: LeagueFighter): player is LeagueFighter &
         Array.isArray(player.team.theme_elements) && Number.isFinite(Number(player.team.total_power));
 }
 
-async function fetchLeaguePage(path: string, signal: AbortSignal) {
+export async function loadLeague(targets: ReadonlySet<string>, signal: AbortSignal) {
+    const path = '/leagues.html';
     const url = window.shared?.general?.getDocumentHref?.(path) ?? path;
     const response = await fetch(url, {
         cache: 'no-store',
@@ -18,29 +19,13 @@ async function fetchLeaguePage(path: string, signal: AbortSignal) {
         signal: AbortSignal.any([signal, AbortSignal.timeout(15000)])
     });
     if (!response.ok) throw new Error('League request failed');
-    return response.text();
-}
-
-export async function loadLeague(signal: AbortSignal) {
-    const html = await fetchLeaguePage('/leagues.html', signal);
-    // The game emits the roster as one JSON assignment, with an optional semicolon.
+    const html = await response.text();
+    // The roster supplies standings and booster times along with the fighter data for the card.
     const payload = html.match(/^[\t ]*var opponents_list\s*=\s*(\[[^\r\n]*\])[\t ;]*\r?$/m)?.[1];
     const roster = payload && JSON.parse(payload) as LeagueOpponent[];
     if (!Array.isArray(roster) || !roster.length) throw new Error('League standings are unavailable');
-    return new Map(roster.filter(opponent => /^\d+$/.test(leagueId(opponent)) && hasLeagueTeam(opponent.player))
+    return new Map(roster.filter(opponent => targets.has(leagueId(opponent)) && hasLeagueTeam(opponent.player))
         .map(opponent => [leagueId(opponent), opponent]));
-}
-
-export async function loadLeagueOpponent(id: string, signal: AbortSignal) {
-    const html = await fetchLeaguePage(`/leagues-pre-battle.html?id_opponent=${id}`, signal);
-    // Only the player and match history values are JSON. The surrounding object uses JS property names.
-    const fighter = html.match(/\bvar opponent_fighter\s*=\s*\{\s*player\s*:\s*(\{[^\r\n]*\}),\s*match_history\s*:\s*(\[[^\r\n]*\])/);
-    const snapshot: LeagueOpponent = {
-        player: fighter ? JSON.parse(fighter[1]) as LeagueFighter : undefined,
-        match_history: fighter ? { [id]: JSON.parse(fighter[2]) as LeagueMatch[] } : undefined
-    };
-    if (leagueId(snapshot) !== id || !hasLeagueTeam(snapshot.player)) throw new Error('Opponent details are unavailable');
-    return snapshot;
 }
 
 export function mergeLeagueOpponent(opponent: LeagueOpponent, snapshot: LeagueOpponent) {
@@ -51,6 +36,8 @@ export function mergeLeagueOpponent(opponent: LeagueOpponent, snapshot: LeagueOp
     if (snapshot.player.level != null) opponent.level = Number(snapshot.player.level);
     if (snapshot.place != null) opponent.place = snapshot.place;
     if (snapshot.change != null) opponent.change = snapshot.change;
+    if (snapshot.country != null) opponent.country = snapshot.country;
+    if (snapshot.country_text != null) opponent.country_text = snapshot.country_text;
     if (snapshot.player_league_points != null) opponent.player_league_points = snapshot.player_league_points;
     if (Array.isArray(snapshot.boosters)) opponent.boosters = snapshot.boosters;
 

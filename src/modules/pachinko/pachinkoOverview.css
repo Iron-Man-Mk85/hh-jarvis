@@ -14,6 +14,12 @@ body.jarvis-pachinko-orb-list > #content-unscaled:has(> .choosing-pachinko-game:
     flex-direction: column;
     inline-size: min(96%, 41rem);
     margin-inline: auto;
+    padding: 0.65rem 0.85rem;
+    box-sizing: border-box;
+    background: rgb(0 0 0 / 92%);
+    border: 2px solid rgb(0 0 0 / 80%);
+    border-radius: 7px;
+    box-shadow: 0 3px 0 rgb(0 0 0 / 60%);
     text-align: start;
 }
 
@@ -26,7 +32,7 @@ body.jarvis-pachinko-orb-list > #content-unscaled:has(> .choosing-pachinko-game:
     position: absolute;
     z-index: 2;
     inset-block-start: 0.65rem;
-    inset-inline-end: 2%;
+    inset-inline-end: 4.75rem;
     min-block-size: 1.8rem;
     padding-inline: 0.65rem;
     font: inherit;
@@ -34,7 +40,8 @@ body.jarvis-pachinko-orb-list > #content-unscaled:has(> .choosing-pachinko-game:
 }
 
 body.jarvis-pachinko-orb-list #contains_all #jarvis-pachinko-toggle {
-    inset-inline-end: max(2%, calc((100% - 41rem) / 2));
+    inset-block-start: 1.425rem;
+    inset-inline-end: calc(max(2%, (100% - 41rem) / 2) + 0.975rem);
 }
 
 #jarvis-pachinko-overview h2 {

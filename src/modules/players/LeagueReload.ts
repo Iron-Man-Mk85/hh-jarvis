@@ -19,6 +19,7 @@ function reloadControl(label: string, kind: 'all' | 'one', reload: () => void) {
     control.className = `jarvis-league-reload jarvis-league-reload-${kind}`;
     const button = document.createElement('button');
     button.type = 'button';
+    button.className = 'blue_button_L';
     button.title = label;
     button.setAttribute('aria-label', label);
     const icon = document.createElement('span');
@@ -44,7 +45,7 @@ export class LeagueReload extends HHModule {
         super({ name: baseKey, configSchema: {
             baseKey,
             default: true,
-            label: settingHelp('League reload', 'Refresh opponents shown in the league table or reload the open opponent from below Total Power.')
+            label: settingHelp('League reload', 'Refresh opponents shown in the league table or reload the open opponent from beside Total Power.')
         } });
     }
 
@@ -89,9 +90,8 @@ export class LeagueReload extends HHModule {
 
             const row = selected();
             const power = league.querySelector(powerSelector);
-            const buttons = power?.closest('.player_team_block')?.querySelector('.player-panel-buttons');
-            if (buttons && row) {
-                if (one.control.parentElement !== buttons) buttons.prepend(one.control);
+            if (power && row) {
+                if (one.control.parentElement !== power) power.prepend(one.control);
                 const id = rowId(row);
                 if (one.control.dataset.opponent !== id) {
                     one.control.dataset.opponent = id;

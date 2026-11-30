@@ -275,35 +275,22 @@ button:is(.jarvis-contest-pin, .jarvis-contest-skip) {
 .jarvis-league-reload-all {
     margin-inline-start: 0.45rem;
 }
-#leagues .league_opponent .player-panel-buttons:has(> .jarvis-league-reload-one) {
-    position: relative;
-}
 .jarvis-league-reload-one {
-    position: absolute;
-    inset-block-end: 100%;
-    inset-inline-start: 50%;
-    translate: -50% 0;
+    margin-inline-end: 0.35rem;
 }
 #leagues .jarvis-league-reload > button {
     display: inline-grid;
     place-items: center;
-    width: 1.55rem;
-    height: 1.55rem;
+    box-sizing: border-box;
+    width: 1.3rem;
+    height: 1.3rem;
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
     padding: 0;
-    border: 1px solid rgba(255, 255, 255, 0.48);
     border-radius: 50%;
-    background: rgba(27, 12, 21, 0.72);
-    color: #fff;
-    font: 1.2rem/1 Arial, sans-serif;
+    font: 1.05rem/1 Arial, sans-serif;
     cursor: pointer;
-}
-#leagues .jarvis-league-reload-one > button {
-    width: 0.95rem;
-    height: 0.95rem;
-    font-size: 0.85rem;
-}
-#leagues .jarvis-league-reload > button:is(:hover, :focus-visible) {
-    background: #245489;
 }
 #leagues .jarvis-league-reload :focus-visible {
     outline: 2px solid #fff;

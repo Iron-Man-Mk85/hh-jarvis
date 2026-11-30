@@ -1,6 +1,7 @@
 import { $, currentPage } from '../../game';
 import { HHModule } from '../../HHModule';
 import { settingHelp } from '../../settingsHelp';
+import { PachinkoArtwork } from './PachinkoArtwork';
 import css from './pachinkoOverview.css';
 
 interface GameOption {
@@ -104,6 +105,7 @@ export class PachinkoOverview extends HHModule {
     private list: HTMLTableSectionElement | null = null;
     private status: HTMLElement | null = null;
     private toggle: HTMLButtonElement | null = null;
+    private artwork: PachinkoArtwork | null = null;
     private observer: MutationObserver | null = null;
     private frame = 0;
     private timeout = 0;
@@ -175,9 +177,11 @@ export class PachinkoOverview extends HHModule {
     }
 
     private unmount() {
-        this.root?.classList.remove('jarvis-pachinko-anchor');
         this.root?.removeAttribute(busyAttribute);
         document.body.classList.remove(overviewClass);
+        this.artwork?.destroy();
+        this.artwork = null;
+        this.toggle?.remove();
         this.panel?.remove();
         this.style?.remove();
         this.root = this.panel = this.style = this.list = this.status = this.toggle = null;
@@ -187,34 +191,42 @@ export class PachinkoOverview extends HHModule {
     }
 
     private mount(root: HTMLElement) {
-        const panel = document.createElement('section');
+        const panel = document.createElement('div');
         panel.id = 'jarvis-pachinko-overview';
+        panel.setAttribute('role', 'region');
         panel.setAttribute('aria-label', 'Pachinko orb list');
         panel.innerHTML = `
-            <header><h2>Pachinko</h2><button type="button" class="jarvis-pachinko-toggle">Original view</button></header>
+            <h2>Pachinko</h2>
             <div class="jarvis-pachinko-content">
                 <table><thead><tr><th scope="col">Machine</th><th scope="col">Play</th></tr></thead><tbody></tbody></table>
-                <p class="jarvis-pachinko-status" role="status"></p>
-            </div>`;
+            </div>
+            <p class="jarvis-pachinko-status" role="status"></p>`;
         this.root = root;
         this.panel = panel;
         this.list = panel.querySelector('tbody')!;
         this.status = panel.querySelector('.jarvis-pachinko-status')!;
-        this.toggle = panel.querySelector('button')!;
-        this.toggle.addEventListener('click', () => this.setOpen(panel.dataset.open !== 'true'));
+        this.artwork = new PachinkoArtwork(message => { if (this.status) this.status.textContent = message; });
+        this.toggle = document.createElement('button');
+        this.toggle.id = 'jarvis-pachinko-toggle';
+        this.toggle.className = 'blue_button_L';
+        this.toggle.type = 'button';
+        this.toggle.setAttribute('aria-controls', panel.id);
+        this.toggle.addEventListener('click', () => this.setOpen(panel.hidden));
         this.style = document.createElement('style');
         this.style.textContent = css;
         document.head.append(this.style);
-        if (getComputedStyle(root).position === 'static') root.classList.add('jarvis-pachinko-anchor');
-        root.prepend(panel);
+        // The game styles sections inside the canvas as flex items.
+        root.after(panel, this.toggle);
         this.setOpen(true);
     }
 
     private setOpen(open: boolean) {
         if (!this.panel || !this.toggle) return;
-        this.panel.dataset.open = String(open);
+        this.panel.hidden = !open;
+        this.toggle.setAttribute('aria-expanded', String(open));
         this.toggle.textContent = open ? 'Original view' : 'Orb list';
         document.body.classList.toggle(overviewClass, open);
+        if (!open) this.artwork?.close();
     }
 
     private getNativeButton(machine: Machine, slot: number, orb: string) {
@@ -277,6 +289,7 @@ export class PachinkoOverview extends HHModule {
 
     private render(machines: Machine[]) {
         const tbody = this.list!;
+        this.artwork?.close();
         tbody.replaceChildren();
         this.buttons = [];
         for (const machine of machines) {
@@ -285,8 +298,7 @@ export class PachinkoOverview extends HHModule {
             title.scope = 'row';
             const label = document.createElement('span');
             label.className = 'jarvis-pachinko-label';
-            label.dataset.type = machine.type;
-            label.textContent = machine.title.replace(/\s+(?:Pachinko|Night-club)$/i, '');
+            label.textContent = machine.title;
             title.append(label);
             this.addImages(title, machine);
             row.append(title);
@@ -300,7 +312,7 @@ export class PachinkoOverview extends HHModule {
                 const play = document.createElement('div');
                 const button = document.createElement('button');
                 const balance = document.createElement('span');
-                button.className = 'jarvis-pachinko-play';
+                button.className = 'blue_button_L jarvis-pachinko-play';
                 button.type = 'button';
                 button.textContent = game.button_type === -1 ? 'Draft' : `×${game.games_number}`;
                 button.addEventListener('click', () => {
@@ -326,32 +338,13 @@ export class PachinkoOverview extends HHModule {
     }
 
     private addImages(title: HTMLTableCellElement, machine: Machine) {
-        if (!machine.images.length) return;
+        const artwork = this.artwork;
+        if (!machine.images.length || !artwork) return;
         const tools = document.createElement('div');
         tools.className = 'jarvis-pachinko-images';
         machine.images.forEach((url, index) => {
             const label = machine.images.length === 1 ? 'Image' : index === 0 ? 'Banner' : 'Machine image';
-            const link = document.createElement('a');
-            link.href = url;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            link.textContent = label;
-            link.setAttribute('aria-label', `${machine.title} ${label.toLowerCase()}`);
-            tools.append(link);
-            if (!/event/i.test(machine.type)) return;
-
-            const copy = document.createElement('button');
-            copy.type = 'button';
-            copy.textContent = `Copy ${label.toLowerCase()} link`;
-            copy.addEventListener('click', async () => {
-                try {
-                    await navigator.clipboard.writeText(url);
-                    if (this.status) this.status.textContent = `${label} link copied.`;
-                } catch {
-                    if (this.status) this.status.textContent = 'Copy failed. Use the image link to copy its address.';
-                }
-            });
-            tools.append(copy);
+            tools.append(artwork.createButton(label, `${machine.title} ${label.toLowerCase()}`, url));
         });
         title.append(tools);
     }

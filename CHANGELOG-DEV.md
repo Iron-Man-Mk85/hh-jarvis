@@ -1,5 +1,6 @@
 # Development notes
 
+- **0.15.2** Rebuild the Pachinko orb list using the game's fonts and buttons. Hover over artwork to preview it, click its label to copy the link, or use the image's context menu. Original view restores the native layout.
 - **0.15.1** Show the orb balance as soon as a daily free Pachinko spin is used. A Free button only activates a roll the game still marks free.
 - **0.15.0**
   - Enable Pachinko orb list to see every available machine and the matching orb counts on one page. Open the original layout at any time.

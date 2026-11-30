@@ -1,0 +1,173 @@
+body.jarvis-pachinko-orb-list #pachinko_whole > .playing-zone,
+body.jarvis-pachinko-orb-list .choosing-pachinko-game,
+body.jarvis-pachinko-orb-list > #content-unscaled:has(> .choosing-pachinko-game:only-child) {
+    visibility: hidden !important;
+    pointer-events: none !important;
+}
+
+#contains_all #jarvis-pachinko-shell { display: contents; }
+
+#contains_all #jarvis-pachinko-overview {
+    position: absolute;
+    z-index: 1;
+    inset-block: 0.65rem 0.75rem;
+    inset-inline: 0;
+    display: flex;
+    flex-direction: column;
+    inline-size: min(96%, 41rem);
+    block-size: auto;
+    margin: 0 auto;
+    padding: 0.65rem 0.85rem;
+    box-sizing: border-box;
+    border: 2px solid #ff9900;
+    text-align: start;
+}
+
+#contains_all #jarvis-pachinko-overview[hidden],
+#jarvis-pachinko-artwork[hidden] {
+    display: none !important;
+}
+
+#contains_all #jarvis-pachinko-toggle {
+    min-block-size: 1.8rem;
+    padding-inline: 0.65rem;
+    font: inherit;
+    font-size: 0.8rem;
+}
+
+#pachinko_whole .playing-zone > #jarvis-pachinko-toggle {
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-start: 3.75rem;
+    z-index: 2;
+}
+
+#jarvis-pachinko-overview .jarvis-pachinko-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    margin-bottom: 0.35rem;
+}
+
+#jarvis-pachinko-overview h2 {
+    margin: 0;
+    font-size: 1.25rem;
+    text-align: start;
+}
+
+#jarvis-pachinko-overview .jarvis-pachinko-content {
+    min-block-size: 0;
+    overflow: auto;
+}
+
+#jarvis-pachinko-overview table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    color: inherit;
+    text-align: start;
+}
+
+#jarvis-pachinko-overview th,
+#jarvis-pachinko-overview td {
+    padding: 0.5rem 0.35rem;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+    vertical-align: middle;
+}
+
+#jarvis-pachinko-overview thead th,
+#jarvis-pachinko-overview .jarvis-pachinko-balance {
+    font-family: "Alegreya Sans", sans-serif;
+    font-size: 0.76rem;
+}
+
+#jarvis-pachinko-overview thead th:last-child { text-align: start; }
+
+#jarvis-pachinko-overview tbody th {
+    width: 38%;
+    font-weight: inherit;
+}
+
+#jarvis-pachinko-overview .jarvis-pachinko-plays,
+#jarvis-pachinko-overview [data-jarvis-pachinko-cash],
+#jarvis-pachinko-overview .jarvis-pachinko-images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 0.45rem;
+    align-items: start;
+}
+
+#jarvis-pachinko-overview .jarvis-pachinko-plays > div {
+    display: grid;
+    min-inline-size: 2.7rem;
+    text-align: center;
+}
+
+#jarvis-pachinko-overview .jarvis-pachinko-play {
+    inline-size: auto;
+    min-block-size: 1.8rem;
+    padding: 0.14rem 0.45rem;
+    margin: 0;
+    font: inherit;
+    font-size: 0.85rem;
+}
+
+#jarvis-pachinko-overview .jarvis-pachinko-play:disabled { opacity: 0.58; }
+
+#jarvis-pachinko-overview .jarvis-pachinko-balance {
+    padding-top: 0.18rem;
+    font-variant-numeric: tabular-nums;
+}
+
+#jarvis-pachinko-overview [data-jarvis-pachinko-cash] { margin-top: 0.36rem; }
+#jarvis-pachinko-overview [data-jarvis-pachinko-cash]:empty { display: none; }
+
+#jarvis-pachinko-overview .jarvis-pachinko-images { margin-top: 0.2rem; }
+
+#jarvis-pachinko-overview .jarvis-pachinko-art-button,
+#jarvis-pachinko-artwork > a {
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    font: inherit;
+    font-size: 0.76rem;
+    text-decoration: underline;
+    text-underline-offset: 0.14em;
+    cursor: pointer;
+}
+
+#jarvis-pachinko-overview .jarvis-pachinko-status {
+    margin: 0.4rem 0 0;
+    font-size: 0.76rem;
+}
+
+#jarvis-pachinko-overview .jarvis-pachinko-status:empty { display: none; }
+
+#jarvis-pachinko-artwork {
+    position: fixed;
+    z-index: 10000;
+    inset: auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+    box-sizing: border-box;
+    max-inline-size: min(440px, calc(100vw - 16px));
+    margin: 0;
+    padding: 6px;
+    color: inherit;
+    border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+    border-radius: 7px;
+    box-shadow: 0 3px 8px #0008;
+}
+
+#jarvis-pachinko-artwork > img {
+    display: block;
+    min-inline-size: 0;
+    inline-size: auto;
+    max-inline-size: 100%;
+    max-block-size: min(42vh, 320px);
+    object-fit: contain;
+}
+
+#jarvis-pachinko-artwork > a { justify-self: end; }

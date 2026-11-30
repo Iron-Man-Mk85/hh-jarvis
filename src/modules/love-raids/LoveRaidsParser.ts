@@ -223,16 +223,19 @@ export class LoveRaidsParser extends HHModule {
             buttonTitle = 'Shift + Ctrl + Click = clear saved ID';
             button.setAttribute('hh_title', buttonTitle);
         } else if (e.shiftKey) {
+            button.style.boxShadow = '0 3px rgba(13, 22, 25, .35), inset 0 3px #ffc2c2';
             button.style.background = "linear-gradient(180deg, #ffdd66 0, #cc9900 100%)"; // yellow
             button.textContent = '✏️';
             buttonTitle = 'Shift + Click = prompt for ID.';
             button.setAttribute('hh_title', buttonTitle);
         } else {
+            button.style.boxShadow = '0 3px rgba(13, 22, 25, .35), inset 0 3px #fff0b3';
             button.style.background = ''; // use the game button fill
             button.textContent = '📋';
             buttonTitle = 'Click = copy new raids. Shift / Shift + Ctrl available.';
             button.setAttribute('hh_title', buttonTitle);
         }
+            button.style.boxShadow = '';
     }
 
     insertButton() {

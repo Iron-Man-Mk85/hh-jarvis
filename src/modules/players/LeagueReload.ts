@@ -8,6 +8,15 @@ const rowsSelector = '.league_table .body-row:not(.player-row)';
 const powerSelector = '.league_opponent .average-lvl:has(.team-total-power)';
 const visible = (element: HTMLElement) => element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
 
+function hasCompactLeagueStyle() {
+    // Several QoL injects its compact rules as a stylesheet and adds no layout class.
+    return Array.from(document.head.querySelectorAll('style')).some(style => {
+        const css = style.textContent ?? '';
+        return /#leagues\s*>\s*\.page-title\b/.test(css) && css.includes('.league_tier_progress') &&
+            css.includes('#league_filter') && css.includes('.league_table.player-row-pinned');
+    });
+}
+
 function rowId(row: Element) {
     return row.querySelector('.nickname[id-member]')?.getAttribute('id-member') ?? '';
 }
@@ -80,9 +89,18 @@ export class LeagueReload extends HHModule {
 
         const mount = () => {
             const hasRows = !!league.querySelector(rowsSelector);
-            const title = league.querySelector('.page-title');
-            if (title && hasRows && all.control.parentElement !== title) title.append(all.control);
-            if (!hasRows) all.control.remove();
+            const title = league.querySelector(':scope > .page-title');
+            const filter = league.querySelector<HTMLElement>('#league_filter');
+            const compactFilter = hasRows && title && filter && getComputedStyle(title).display === 'none' &&
+                hasCompactLeagueStyle() ? filter : null;
+            all.control.classList.toggle('jarvis-league-reload-compact', !!compactFilter);
+            if (compactFilter) {
+                if (all.control.nextElementSibling !== compactFilter) compactFilter.before(all.control);
+                all.control.style.setProperty('--jarvis-filter-left', `${compactFilter.offsetLeft}px`);
+                all.control.style.setProperty('--jarvis-filter-center', `${compactFilter.offsetTop + compactFilter.offsetHeight / 2}px`);
+            } else if (title && hasRows) {
+                if (all.control.parentElement !== title) title.append(all.control);
+            } else all.control.remove();
 
             const row = selected();
             const power = league.querySelector(powerSelector);
@@ -181,12 +199,15 @@ export class LeagueReload extends HHModule {
             }
         };
 
+        const mountTargets = '.body-row, .player_team_block, .league_table, #league_filter, .page-title';
         this.observer = new MutationObserver(records => {
-            if (records.some(record => Array.from(record.addedNodes).some(node => node instanceof Element &&
-                (node.matches('.body-row, .player_team_block, .league_table') ||
-                    node.querySelector('.body-row, .player_team_block'))))) mount();
+            if (records.some(record => record.target === document.head || record.target instanceof HTMLStyleElement ||
+                [...record.addedNodes, ...record.removedNodes].some(node => node instanceof Element &&
+                    (node.matches(mountTargets) || node.querySelector(mountTargets))))) mount();
         });
         this.observer.observe(league, { childList: true, subtree: true });
+        this.observer.observe(document.head, { childList: true, subtree: true });
+        window.addEventListener('resize', mount, { signal });
         signal.addEventListener('abort', () => {
             clearTimeout(statusTimer);
             $(document).off('.jarvisLeagueReload');

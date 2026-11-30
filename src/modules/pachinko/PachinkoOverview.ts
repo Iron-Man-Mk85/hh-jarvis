@@ -87,6 +87,10 @@ function nativeOrbInfo(button: HTMLButtonElement) {
     return match ? { cost: Number(match[1]), stock: Number(match[2].replace(/\D/g, '')) } : null;
 }
 
+function isFreeSpin(button: HTMLButtonElement) {
+    return button.getAttribute('data-free') === 'true';
+}
+
 function isPachinkoPlay(data: unknown) {
     if (typeof data !== 'string') return false;
     const params = new URLSearchParams(data);
@@ -238,9 +242,9 @@ export class PachinkoOverview extends HHModule {
         const native = machine && this.getNativeButton(machine, play.slot, play.orb);
         if (!native) return;
 
-        const free = native.hasAttribute('data-free');
+        const free = isFreeSpin(native);
         const orbs = nativeOrbInfo(native);
-        const canPlay = play.payment === 'free' ? free : !free && orbs && orbs.cost > 0 && orbs.stock >= orbs.cost;
+        const canPlay = play.payment === 'free' ? free && !orbs : !free && orbs && orbs.cost > 0 && orbs.stock >= orbs.cost;
         if (!canPlay || native.matches(':disabled, .disabled, [aria-disabled="true"]') || this.root?.hasAttribute(cashBusyAttribute)) {
             this.finishPlay('That play option changed. Check the updated balance and try again.');
             return;
@@ -379,7 +383,7 @@ export class PachinkoOverview extends HHModule {
             const observed = this.observedPayments.get(game.orbs_name);
             const fallbackFree = observed?.modelFree === modelFree ? observed.free : modelFree;
             const fallbackStock = observed?.modelStock === modelStock ? observed.stock : modelStock;
-            const free = native ? native.hasAttribute('data-free') : fallbackFree;
+            const free = native ? isFreeSpin(native) : fallbackFree;
             const nativeOrbs = native && nativeOrbInfo(native);
             const currencyOnly = native && !free && !native.querySelector('.orb_icon, .orbs-amount');
             const stock = nativeOrbs?.stock ?? (currencyOnly ? 0 : fallbackStock);
@@ -390,8 +394,8 @@ export class PachinkoOverview extends HHModule {
             const payment = free ? 'Free' : stockText;
             if (balance.textContent !== payment) balance.textContent = payment;
             button.dataset.payment = free ? 'free' : 'orb';
-            button.disabled = busy || Boolean(native?.matches(':disabled, .disabled, [aria-disabled="true"]')) ||
-                (!free && (count === null || count < (nativeOrbs?.cost ?? 1) || Boolean(native && !nativeOrbs)));
+            const canPlay = free ? !nativeOrbs : count !== null && count >= (nativeOrbs?.cost ?? 1) && (!native || !!nativeOrbs);
+            button.disabled = busy || !canPlay || Boolean(native?.matches(':disabled, .disabled, [aria-disabled="true"]'));
             button.setAttribute('aria-label', `${machine.title} ${button.textContent}, ${payment}`);
         }
         if (this.toggle) this.toggle.disabled = this.pending !== null;

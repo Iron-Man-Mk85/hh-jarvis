@@ -1,5 +1,6 @@
 # Development notes
 
+- **0.15.1** Show the orb balance as soon as a daily free Pachinko spin is used. A Free button only activates a roll the game still marks free.
 - **0.15.0**
   - Enable Pachinko orb list to see every available machine and the matching orb counts on one page. Open the original layout at any time.
   - Open the artwork from any row and copy direct image links from the Event Pachinko row when it is available.

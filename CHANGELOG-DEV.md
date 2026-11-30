@@ -1,5 +1,6 @@
 # Development notes
 
+- **0.15.9** Find the full league reload button to the left of the filter when Several QoL’s Compact League View is active.
 - **0.15.8** Reloading one league opponent now updates their row and open card from the same league snapshot, including rank, points, and booster expiry times.
 - **0.15.7**
   - Choose Quick view or Original view when opening Pachinko. The preference is under Pachinko quick view, beside the game links setting.

@@ -1,5 +1,6 @@
 # Development notes
 
+- **0.14.1** Both League reload arrows use the game’s blue button style, and the card arrow sits to the left of Total Power. Refreshing the open card preserves League Tracker’s rank color.
 - **0.14.0**
   - Use the round arrow beside Leagues to refresh opponents shown by the current filters and update the open card.
   - Use the arrow below Total Power to refresh just the open opponent. It makes one pre-battle request while challenges remain.

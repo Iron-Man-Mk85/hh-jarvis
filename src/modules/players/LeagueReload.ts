@@ -184,8 +184,8 @@ export class LeagueReload extends HHModule {
                     snapshots.has(rowId(current))) {
                     const focused = document.activeElement === one.button;
                     window.opponent_fighter = opponent;
-                    // Leagues++ handles this plain table cell click by rebuilding the card and its handlers.
-                    current.querySelector<HTMLElement>('[column="place"]')?.click();
+                    // Leagues++ rebuilds the card on a row click. League Tracker uses the rank cell for marks.
+                    current.querySelector<HTMLElement>('[column="boosters"]')?.click();
                     mount();
                     if (focused && one.button.isConnected) one.button.focus({ preventScroll: true });
                 }

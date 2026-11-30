@@ -1,5 +1,6 @@
 # Development notes
 
+- **0.15.8** Reloading one league opponent now updates their row and open card from the same league snapshot, including rank, points, and booster expiry times.
 - **0.15.7**
   - Choose Quick view or Original view when opening Pachinko. The preference is under Pachinko quick view, beside the game links setting.
   - Settings cards keep their natural height, and the next card fills the available space below the shorter ones.

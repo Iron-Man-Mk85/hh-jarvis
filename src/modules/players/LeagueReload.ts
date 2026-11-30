@@ -1,8 +1,8 @@
 import { $, currentPage } from '../../game';
 import { HHModule } from '../../HHModule';
 import { settingHelp } from '../../settingsHelp';
-import { leagueId, loadLeague, loadLeagueOpponent, mergeLeagueOpponent } from './leagueRefreshData';
-import { boosterSignature, updateLeagueRow } from './leagueRefreshView';
+import { leagueId, loadLeague, mergeLeagueOpponent } from './leagueRefreshData';
+import { updateLeagueRow } from './leagueRefreshView';
 
 const rowsSelector = '.league_table .body-row:not(.player-row)';
 const powerSelector = '.league_opponent .average-lvl:has(.team-total-power)';
@@ -43,7 +43,7 @@ export class LeagueReload extends HHModule {
         super({ name: baseKey, configSchema: {
             baseKey,
             default: true,
-            label: settingHelp('League reload', 'Refresh opponents shown in the league table or reload the open opponent from beside Total Power.')
+            label: settingHelp('League reload', 'Refresh the visible opponents or update the open opponent’s row and card, including booster times.')
         } });
     }
 
@@ -128,14 +128,8 @@ export class LeagueReload extends HHModule {
             busy = true;
             target.button.setAttribute('aria-busy', 'true');
             const revision = challengeRevision;
-            const selectedOpponent = window.opponents_list?.find(opponent => leagueId(opponent) === id);
-            const history = selectedOpponent?.match_history?.[id];
-            // The game redirects pre-battle requests for opponents with no challenges left.
-            const completed = Array.isArray(history) && history.length > 0 && history.every(Boolean);
             try {
-                const snapshots = single && !completed
-                    ? new Map([[id, await loadLeagueOpponent(id, signal)]])
-                    : await loadLeague(signal);
+                const snapshots = await loadLeague(targets, signal);
 
                 if (signal.aborted) return;
                 if (revision !== challengeRevision || battlePending()) {
@@ -155,10 +149,11 @@ export class LeagueReload extends HHModule {
                         missed = true;
                         continue;
                     }
-                    const boostersBefore = boosterSignature(opponent.boosters);
+                    const boostersChanged = Array.isArray(snapshot.boosters) &&
+                        JSON.stringify(opponent.boosters) !== JSON.stringify(snapshot.boosters);
                     // Other scripts capture roster and player references, so patch those objects in place.
                     mergeLeagueOpponent(opponent, snapshot);
-                    updateLeagueRow(row, opponent, boostersBefore !== boosterSignature(opponent.boosters));
+                    updateLeagueRow(row, opponent, boostersChanged);
                     refreshed.add(opponentId);
                 }
 

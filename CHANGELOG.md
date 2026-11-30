@@ -1,8 +1,8 @@
 # Changelog
 
-- **0.15.7**
+- **0.15.8**
   - Enable Pachinko quick view to see all available machines, free spins, orb counts, and play options in one place. Preview the artwork, copy image links, and choose which view opens by default.
-  - Refresh visible League opponents or just the open opponent in place. The refresh preserves League Tracker’s rank colors and skill badges.
+  - Refresh visible League opponents or just the open opponent in place. The single-opponent button updates the card and its table row, including rank, points, and booster expiry times. The refresh preserves League Tracker’s rank colors and skill badges.
   - Copy Love Raids with hidden reward names when HH++ can resolve them by girl ID. The copy button shows how many raids were copied.
   - Settings cards keep their natural height and fill the space below shorter cards.
 - **0.13.0**

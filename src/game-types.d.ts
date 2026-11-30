@@ -83,6 +83,13 @@ export interface LeagueTeam {
 
 export type LeagueMatch = { attacker_won: string; match_points: GameId } | null;
 
+export interface LeagueBooster {
+    lifetime?: GameId;
+    expiration?: GameId;
+    usages_remaining?: GameId;
+    item?: { rarity?: string; duration?: GameId; default_usages?: GameId };
+}
+
 export interface LeagueOpponent {
     player?: LeagueFighter;
     nickname?: string;
@@ -90,7 +97,9 @@ export interface LeagueOpponent {
     place?: number | string;
     player_league_points?: number | string;
     change?: string;
-    boosters?: { lifetime?: GameId; expiration?: GameId; usages_remaining?: GameId; item?: { identifier?: string } }[];
+    country?: string;
+    country_text?: string;
+    boosters?: LeagueBooster[];
     match_history?: Record<string, LeagueMatch[] | false>;
     match_history_sorting?: number;
     can_fight?: number;

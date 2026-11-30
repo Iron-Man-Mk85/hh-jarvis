@@ -1,5 +1,10 @@
 # Changelog
 
+- **0.15.7**
+  - Enable Pachinko quick view to see all available machines, free spins, orb counts, and play options in one place. Preview the artwork, copy image links, and choose which view opens by default.
+  - Refresh visible League opponents or just the open opponent in place. The refresh preserves League Tracker’s rank colors and skill badges.
+  - Copy Love Raids with hidden reward names when HH++ can resolve them by girl ID. The copy button shows how many raids were copied.
+  - Settings cards keep their natural height and fill the space below shorter cards.
 - **0.13.0**
   - Choose Reload one or Reload all in Contest startup settings to refresh the open contest or all active contests in place. Expired contests are skipped.
   - Use Reload on Missions to refresh countdowns and mission status in place. When a mission finishes, you can claim its reward and accept another mission.

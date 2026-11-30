@@ -61,11 +61,50 @@ interface HeroData {
     infos?: { id?: GameId };
 }
 
-interface LeagueOpponent {
-    player?: { id_fighter?: GameId; nickname?: string };
+export interface LeagueFighter {
+    id_fighter?: GameId;
     nickname?: string;
+    level?: GameId;
+    ico?: string;
+    damage?: number;
+    defense?: number;
+    remaining_ego?: number;
+    chance?: number;
+    team?: LeagueTeam;
+}
+
+export interface LeagueTeam {
+    caracs: { damage: number; defense: number; ego: number; chance: number };
+    total_power: GameId;
+    power_display: GameId;
+    theme_elements: { ico_url: string; flavor: string }[];
+    girls: { skills?: Record<string, { level?: GameId }> }[];
+}
+
+export type LeagueMatch = { attacker_won: string; match_points: GameId } | null;
+
+export interface LeagueBooster {
+    lifetime?: GameId;
+    expiration?: GameId;
+    usages_remaining?: GameId;
+    item?: { rarity?: string; duration?: GameId; default_usages?: GameId };
+}
+
+export interface LeagueOpponent {
+    player?: LeagueFighter;
+    nickname?: string;
+    level?: number;
     place?: number | string;
     player_league_points?: number | string;
+    change?: string;
+    country?: string;
+    country_text?: string;
+    boosters?: LeagueBooster[];
+    match_history?: Record<string, LeagueMatch[] | false>;
+    match_history_sorting?: number;
+    can_fight?: number;
+    power?: number;
+    sim?: unknown;
 }
 
 interface GameAjax {
@@ -81,6 +120,7 @@ declare global {
 
     interface Window extends GameAjax {
         $?: JQueryStatic;
+        GT?: typeof GT;
         hhPlusPlusConfig?: {
             registerGroup(group: { key: string; name: string }): void;
             registerModule(module: HHModule): void;
@@ -123,11 +163,15 @@ declare global {
                 disableButtonIfNotEnoughKobans?(): void;
             };
             timer?: { format_time_short?(seconds: number): string };
-            reward?: { newReward?: { multipleSlot?(rewards: unknown[], size: string): string } };
+            reward?: { newReward?: {
+                multipleSlot?(rewards: unknown[], size: string): string;
+                slot?(reward: unknown, size: string): string;
+            } };
             Hero?: HeroData;
             girl_animation?: GirlAnimationRenderer;
         };
         opponents_list?: LeagueOpponent[];
+        number_reduce?(value: number): string;
         current_tier_number?: number | string;
         max_league?: number | string;
     }

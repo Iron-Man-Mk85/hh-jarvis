@@ -1,5 +1,32 @@
 # Development notes
 
+- **0.15.8** Reloading one league opponent now updates their row and open card from the same league snapshot, including rank, points, and booster expiry times.
+- **0.15.7**
+  - Choose Quick view or Original view when opening Pachinko. The preference is under Pachinko quick view, beside the game links setting.
+  - Settings cards keep their natural height, and the next card fills the available space below the shorter ones.
+- **0.15.6** Open the Pachinko overview with Quick view. The Jarvis setting is named Pachinko quick view.
+- **0.15.5** Open the Pachinko overview with All machines. The Play heading lines up with the play buttons.
+- **0.15.4** Use the game's shared Activities window skin for the Pachinko orb list. Move the original-view Orb list toggle clear of the close, info, and Mythic pool controls.
+- **0.15.3** Give the Pachinko orb list a dark game-style window and move the Orb list toggle clear of the close button in the original layout.
+- **0.15.2** Rebuild the Pachinko orb list using the game's fonts and buttons. Hover over artwork to preview it, click its label to copy the link, or use the image's context menu. Original view restores the native layout.
+- **0.15.1** Show the orb balance as soon as a daily free Pachinko spin is used. A Free button only activates a roll the game still marks free.
+- **0.15.0**
+  - Enable Pachinko orb list to see every available machine and the matching orb counts on one page. Open the original layout at any time.
+  - Open the artwork from any row and copy direct image links from the Event Pachinko row when it is available.
+- **0.14.3**
+  - League reload updates opponent data and leaves predictions to the installed simulator.
+  - Keep League Tracker’s Shield, Stun, Reflect, and Execute badges in the Team column when reloading opponents.
+- **0.14.2**
+  - The reload arrow beside Total Power no longer shifts the label.
+  - Both reload arrows use the open opponent’s pre-battle stats and skills with HH Battle Simulator v4. Bulk reload keeps detailed results for other opponents whose roster data is unchanged.
+- **0.14.1** Both League reload arrows use the game’s blue button style, and the card arrow sits to the left of Total Power. Refreshing the open card preserves League Tracker’s rank color.
+- **0.14.0**
+  - Use the round arrow beside Leagues to refresh opponents shown by the current filters and update the open card.
+  - Use the arrow below Total Power to refresh just the open opponent. It makes one pre-battle request while challenges remain.
+- **0.13.4** Love Raids export shows how many raids were copied beside the clipboard icon. The button’s top highlight matches its Shift and Shift+Ctrl colors.
+- **0.13.3** Restore the original Love Raids copy icon and position with the game’s blue button style.
+- **0.13.2** Find Copy new raids beside the Love Raid title, with the same button style as other Jarvis export controls. Hold Shift or Shift+Ctrl to see the saved-ID actions.
+- **0.13.1** Love Raids export looks up the Girl Name by Girl ID so hidden rewards copy with their real names when HH++ has them.
 - **0.13.0**
   - Choose Reload one or Reload all in Contest startup settings. Reload all refreshes active contests and skips expired ones.
   - Use Reload on the Missions tab to correct the countdowns, see which rewards are ready to claim, and start another mission once the running one finishes.

@@ -4,6 +4,7 @@ import { FriendAndFoes } from './modules/players/FriendAndFoes';
 import { armContestStartupGuard, ContestStart } from './modules/contests/ContestStart';
 import { installContestSettings } from './modules/contests/contestPreferences';
 import { LeagueTop20 } from './modules/players/LeagueTop20';
+import { LeagueReload } from './modules/players/LeagueReload';
 import { installLeagueClubmatesSettings, LeagueClubmates } from './modules/players/LeagueClubmates';
 import { RemovePassLock } from './modules/progression/RemovePassLock';
 import { LoveRaidsAddon } from './modules/love-raids/LoveRaidsAddon';
@@ -16,6 +17,7 @@ import { MythicPreviewFix } from './modules/events/MythicPreviewFix';
 import { EventExport } from './modules/events/EventExport';
 import { EventArtPreview } from './modules/events/EventArtPreview';
 import { installArtViewSettings } from './modules/art-preview/artViewSettings';
+import { PachinkoOverview } from './modules/pachinko/PachinkoOverview';
 
 armContestStartupGuard();
 
@@ -48,6 +50,7 @@ function runJarvis() {
         friendsAndFoes,
         new ContestStart(),
         new LeagueTop20(),
+        new LeagueReload(),
         new LeagueClubmates(),
         new RemovePassLock(),
         new LoveRaidsAddon(),
@@ -56,6 +59,7 @@ function runJarvis() {
         new MissionReload(),
         new EventExport(),
         new EventArtPreview(),
+        new PachinkoOverview(),
         changelog,
         new MythicPreviewFix(),
         new GameLinks()

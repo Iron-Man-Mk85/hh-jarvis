@@ -1,5 +1,5 @@
 import { $, currentPage } from '../../game';
-import { HHModule } from '../../HHModule';
+import { HHModule, type ModuleSettings } from '../../HHModule';
 import { settingHelp } from '../../settingsHelp';
 import { PachinkoArtwork } from './PachinkoArtwork';
 import css from './pachinkoOverview.css';
@@ -112,6 +112,7 @@ export class PachinkoOverview extends HHModule {
     private timeout = 0;
     private pending: Play | null = null;
     private signature = '';
+    private open = true;
     private buttons: { machineIndex: string; slot: number; button: HTMLButtonElement; balance: HTMLElement }[] = [];
     private readonly nativeRequests = new Set<JQuery.jqXHR>();
     private readonly observedPayments = new Map<string, ObservedPayment>();
@@ -121,7 +122,12 @@ export class PachinkoOverview extends HHModule {
         super({ name: baseKey, configSchema: {
             baseKey,
             default: false,
-            label: settingHelp('Pachinko quick view', 'See every available Pachinko machine, its play options, orb counts, and artwork in one view.')
+            label: settingHelp('Pachinko quick view', 'See every available Pachinko machine, its play options, orb counts, and artwork in one view.'),
+            subSettings: [{
+                key: 'openQuickView',
+                label: settingHelp('Open in Quick view', 'Start in Quick view when you open Pachinko. Turn this off to start in Original view.'),
+                default: true
+            }]
         } });
     }
 
@@ -129,9 +135,10 @@ export class PachinkoOverview extends HHModule {
         return currentPage === '/pachinko.html';
     }
 
-    run() {
+    run({ openQuickView = true }: ModuleSettings = {}) {
         if (this.hasRun || !this.shouldRun()) return;
         this.hasRun = true;
+        this.open = openQuickView;
         this.observer = new MutationObserver(mutations => {
             if (!this.root?.isConnected || mutations.some(({ target }) => {
                 const el = target instanceof Element ? target : target.parentElement;
@@ -224,12 +231,13 @@ export class PachinkoOverview extends HHModule {
         document.head.append(this.style);
         // The game styles sections inside the canvas as flex items.
         root.after(shell);
-        this.setOpen(true);
+        this.setOpen(this.open);
     }
 
     private setOpen(open: boolean) {
         if (!this.panel || !this.toggle) return;
         const hadFocus = document.activeElement === this.toggle;
+        this.open = open;
         this.panel.hidden = !open;
         this.toggle.setAttribute('aria-expanded', String(open));
         this.toggle.textContent = open ? 'Original view' : 'Quick view';

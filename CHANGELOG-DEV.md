@@ -1,5 +1,8 @@
 # Development notes
 
+- **0.15.7**
+  - Choose Quick view or Original view when opening Pachinko. The preference is under Pachinko quick view, beside the game links setting.
+  - Settings cards keep their natural height, and the next card fills the available space below the shorter ones.
 - **0.15.6** Open the Pachinko overview with Quick view. The Jarvis setting is named Pachinko quick view.
 - **0.15.5** Open the Pachinko overview with All machines. The Play heading lines up with the play buttons.
 - **0.15.4** Use the game's shared Activities window skin for the Pachinko orb list. Move the original-view Orb list toggle clear of the close, info, and Mythic pool controls.

@@ -2,8 +2,8 @@ import { $, currentPage } from '../../game';
 import { HHModule } from '../../HHModule';
 import { settingHelp } from '../../settingsHelp';
 import type { LeagueFighter } from '../../game-types';
-import { leagueId, loadLeague, loadLeagueOpponent, mergeLeagueOpponent } from './leagueRefreshData';
-import { boosterSignature, refreshLeagueSimulation, updateLeagueRow, updateLeagueSimulationCell,
+import { leagueCombatChanged, leagueId, loadLeague, loadLeagueOpponent, mergeLeagueOpponent } from './leagueRefreshData';
+import { boosterSignature, calculateLeagueSimulation, updateLeagueRow, updateLeagueSimulationCell,
     type LeagueSimulationView } from './leagueRefreshView';
 
 const rowsSelector = '.league_table .body-row:not(.player-row)';
@@ -64,6 +64,7 @@ export class LeagueReload extends HHModule {
         const rows = () => Array.from(league.querySelectorAll<HTMLElement>(rowsSelector));
         const selected = () => league.querySelector<HTMLElement>(`${rowsSelector}.selected`);
         const simulations = new Map<string, LeagueSimulationView>();
+        const rosterBeforePreBattle = new Map<string, LeagueFighter>();
         const challengeRequests = new Set<JQueryXHR>();
         let challengeRevision = 0;
         let busy = false;
@@ -121,7 +122,7 @@ export class LeagueReload extends HHModule {
                 showResult(target, 'Wait for the challenge to finish.');
                 return;
             }
-            const id = single ? rowId(selected() ?? league) : '';
+            const id = rowId(selected() ?? league);
             if (single && !/^\d+$/.test(id)) return;
             const targets = new Set(single ? [id] : rows().filter(visible).map(rowId).filter(Boolean));
             if (!targets.size) {
@@ -132,17 +133,20 @@ export class LeagueReload extends HHModule {
             busy = true;
             target.button.setAttribute('aria-busy', 'true');
             const revision = challengeRevision;
-            const history = single ? window.opponents_list?.find(opponent => leagueId(opponent) === id)?.match_history?.[id] : undefined;
+            const selectedOpponent = window.opponents_list?.find(opponent => leagueId(opponent) === id);
+            const history = selectedOpponent?.match_history?.[id];
             // The game redirects pre-battle requests for opponents with no challenges left.
             const completed = Array.isArray(history) && history.length > 0 && history.every(Boolean);
+            const detailedSimulation = !!(selectedOpponent?.sim && window.HHBattleSimulator?.simulateFromFightersEx);
+            const usePreBattle = single ? !completed : targets.has(id) && detailedSimulation &&
+                Array.isArray(history) && history.some(match => match === null);
             try {
-                let hero: LeagueFighter | undefined;
-                let snapshots;
-                if (single && !completed) {
-                    const result = await loadLeagueOpponent(id, signal);
-                    snapshots = new Map([[id, result.snapshot]]);
-                    hero = result.hero;
-                } else snapshots = await loadLeague(signal);
+                const [snapshots, battle] = await Promise.all([
+                    single && usePreBattle ? undefined : loadLeague(signal),
+                    usePreBattle ? loadLeagueOpponent(id, signal).catch(error => {
+                        if (single) throw error;
+                    }) : undefined
+                ]);
 
                 if (signal.aborted) return;
                 if (revision !== challengeRevision || battlePending()) {
@@ -151,6 +155,7 @@ export class LeagueReload extends HHModule {
                 }
 
                 let updated = 0;
+                let detailedSimulationFailed = usePreBattle && detailedSimulation && !battle?.matchup;
                 const refreshed = new Set<string>();
                 const pending: Promise<void>[] = [];
                 const roster = new Map((window.opponents_list ?? []).map(opponent => [leagueId(opponent), opponent]));
@@ -159,29 +164,48 @@ export class LeagueReload extends HHModule {
                     if (!targets.has(opponentId) || (!single && !visible(row))) continue;
                     refreshed.add(opponentId);
                     const opponent = roster.get(opponentId);
-                    const snapshot = snapshots.get(opponentId);
-                    if (!opponent?.player || !snapshot) continue;
+                    const rosterSnapshot = snapshots?.get(opponentId);
+                    const preBattle = opponentId === id ? battle : undefined;
+                    if (!opponent?.player || (!rosterSnapshot && !preBattle)) continue;
+                    const previousRoster = rosterBeforePreBattle.get(opponentId);
+                    let snapshot = { ...rosterSnapshot, ...preBattle?.snapshot };
+                    if (preBattle) {
+                        rosterBeforePreBattle.set(opponentId, rosterSnapshot?.player ?? previousRoster ?? { ...opponent.player });
+                    } else if (previousRoster && rosterSnapshot) {
+                        // A roster refresh can add standings or boosters while the detailed fighter stays valid.
+                        if (leagueCombatChanged(previousRoster, rosterSnapshot.player)) rosterBeforePreBattle.delete(opponentId);
+                        else snapshot = { ...rosterSnapshot, player: opponent.player };
+                    }
                     const boostersBefore = boosterSignature(opponent.boosters);
                     // Other scripts capture roster and player references, so patch those objects in place.
                     const changed = mergeLeagueOpponent(opponent, snapshot);
                     updateLeagueRow(row, opponent, boostersBefore !== boosterSignature(opponent.boosters));
                     updated++;
-                    if (changed) {
-                        simulations.delete(opponentId);
-                        pending.push(refreshLeagueSimulation(opponent, hero).then(result => {
+                    const expectsDetailed = opponentId === id && usePreBattle && detailedSimulation;
+                    if (expectsDetailed ? !!preBattle?.matchup : changed) {
+                        pending.push(calculateLeagueSimulation(opponent, preBattle?.matchup).then(result => {
                             if (!result || signal.aborted || revision !== challengeRevision) return;
-                            simulations.set(opponentId, result);
+                            opponent.sim = result.data;
+                            simulations.set(opponentId, result.view);
                             const current = row.isConnected ? row : rows().find(item => rowId(item) === opponentId);
-                            if (current) updateLeagueSimulationCell(current, opponent, result);
+                            if (current) updateLeagueSimulationCell(current, opponent, result.view);
+                        }).catch(() => {
+                            if (expectsDetailed) detailedSimulationFailed = true;
                         }));
                     }
                 }
 
+                await Promise.allSettled(pending);
+                if (signal.aborted) return;
+                if (revision !== challengeRevision || battlePending()) {
+                    showResult(target, 'A challenge was started. Try reloading again.');
+                    return;
+                }
                 const current = selected();
                 const card = league.querySelector<HTMLElement>(powerSelector);
                 const opponent = current && roster.get(rowId(current));
                 if (current && card && visible(card) && refreshed.has(rowId(current)) && opponent &&
-                    snapshots.has(rowId(current))) {
+                    (snapshots?.has(rowId(current)) || (rowId(current) === id && battle))) {
                     const focused = document.activeElement === one.button;
                     window.opponent_fighter = opponent;
                     // Leagues++ rebuilds the card on a row click. League Tracker uses the rank cell for marks.
@@ -190,9 +214,9 @@ export class LeagueReload extends HHModule {
                     if (focused && one.button.isConnected) one.button.focus({ preventScroll: true });
                 }
 
-                await Promise.allSettled(pending);
-                if (signal.aborted || (single && one.control.dataset.opponent !== id)) return;
+                if (single && one.control.dataset.opponent !== id) return;
                 if (!updated) showResult(target, single ? 'Couldn’t reload this opponent.' : 'Couldn’t reload the opponents.');
+                else if (detailedSimulationFailed) showResult(target, 'Couldn’t verify the open matchup’s simulation.');
                 else if (updated < refreshed.size) showResult(target, 'Some opponents couldn’t be reloaded.');
                 else showResult(target, 'Refreshed', true);
             } catch {

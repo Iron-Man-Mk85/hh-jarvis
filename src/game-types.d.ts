@@ -73,6 +73,8 @@ export interface LeagueFighter {
     team?: LeagueTeam;
 }
 
+export type LeagueBattleFighter = LeagueFighter & Required<Pick<LeagueFighter, 'damage' | 'defense' | 'remaining_ego' | 'chance' | 'team'>>;
+
 export interface LeagueTeam {
     caracs: { damage: number; defense: number; ego: number; chance: number };
     total_power: GameId;
@@ -101,7 +103,23 @@ export interface LeagueOpponent {
 export interface LeagueSimulation {
     win?: number;
     points?: number[];
-    forSim?: { playerTeam: LeagueTeam; opponentTeam: LeagueTeam; mythicBoosterMultiplier?: number };
+    scoreClass?: 'plus' | 'close' | 'minus';
+    forSim?: {
+        playerTeam: LeagueTeam;
+        opponentTeam: LeagueTeam;
+        mythicBoosterMultiplier?: number;
+        result?: Promise<LeagueSimulationResult>;
+        battleTable?: string;
+        hasAssumptions?: boolean;
+    };
+}
+
+export interface LeagueSimulationResult {
+    avgPoints: number;
+    chance: number;
+    alwaysWin: boolean;
+    neverWin: boolean;
+    minPoints: number;
 }
 
 interface GameAjax {
@@ -175,9 +193,9 @@ declare global {
         hero_data?: LeagueFighter;
         number_reduce?(value: number): string;
         HHBattleSimulator?: {
-            simulateFromTeams(player: LeagueTeam, opponent: LeagueTeam, multiplier?: number): Promise<{
-                avgPoints: number; chance: number; alwaysWin: boolean; neverWin: boolean; minPoints: number
-            }>;
+            simulateFromTeams(player: LeagueTeam, opponent: LeagueTeam, multiplier?: number): Promise<LeagueSimulationResult>;
+            simulateFromFightersEx?(mode: 'Full', player: LeagueBattleFighter, opponent: LeagueBattleFighter):
+                Promise<LeagueSimulationResult & { pointsTable: number[] }>;
         };
         current_tier_number?: number | string;
         max_league?: number | string;

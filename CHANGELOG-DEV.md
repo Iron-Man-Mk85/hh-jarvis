@@ -1,5 +1,8 @@
 # Development notes
 
+- **0.14.2**
+  - The reload arrow beside Total Power no longer shifts the label.
+  - Both reload arrows use the open opponent’s pre-battle stats and skills with HH Battle Simulator v4. Bulk reload keeps detailed results for other opponents whose roster data is unchanged.
 - **0.14.1** Both League reload arrows use the game’s blue button style, and the card arrow sits to the left of Total Power. Refreshing the open card preserves League Tracker’s rank color.
 - **0.14.0**
   - Use the round arrow beside Leagues to refresh opponents shown by the current filters and update the open card.

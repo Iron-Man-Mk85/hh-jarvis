@@ -81,6 +81,8 @@ body.jarvis-pachinko-orb-list > #content-unscaled:has(> .choosing-pachinko-game:
     font-size: 0.76rem;
 }
 
+#jarvis-pachinko-overview thead th:last-child { text-align: start; }
+
 #jarvis-pachinko-overview tbody th {
     width: 38%;
     font-weight: inherit;

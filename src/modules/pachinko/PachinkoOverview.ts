@@ -121,7 +121,7 @@ export class PachinkoOverview extends HHModule {
         super({ name: baseKey, configSchema: {
             baseKey,
             default: false,
-            label: settingHelp('Pachinko overview', 'See every available Pachinko machine, its play options, orb counts, and artwork in one view.')
+            label: settingHelp('Pachinko quick view', 'See every available Pachinko machine, its play options, orb counts, and artwork in one view.')
         } });
     }
 
@@ -199,7 +199,7 @@ export class PachinkoOverview extends HHModule {
         panel.id = 'jarvis-pachinko-overview';
         panel.className = 'base_block lead_wrapper';
         panel.setAttribute('role', 'region');
-        panel.setAttribute('aria-label', 'All Pachinko machines');
+        panel.setAttribute('aria-label', 'Pachinko quick view');
         panel.innerHTML = `
             <div class="jarvis-pachinko-header"><h2>Pachinko</h2></div>
             <div class="jarvis-pachinko-content">
@@ -232,7 +232,7 @@ export class PachinkoOverview extends HHModule {
         const hadFocus = document.activeElement === this.toggle;
         this.panel.hidden = !open;
         this.toggle.setAttribute('aria-expanded', String(open));
-        this.toggle.textContent = open ? 'Original view' : 'All machines';
+        this.toggle.textContent = open ? 'Original view' : 'Quick view';
         document.body.classList.toggle(overviewClass, open);
         this.dockToggle();
         if (hadFocus) this.toggle.focus({ preventScroll: true });

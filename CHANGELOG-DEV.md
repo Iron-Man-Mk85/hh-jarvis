@@ -1,5 +1,6 @@
 # Development notes
 
+- **0.15.6** Open the Pachinko overview with Quick view. The Jarvis setting is named Pachinko quick view.
 - **0.15.5** Open the Pachinko overview with All machines. The Play heading lines up with the play buttons.
 - **0.15.4** Use the game's shared Activities window skin for the Pachinko orb list. Move the original-view Orb list toggle clear of the close, info, and Mythic pool controls.
 - **0.15.3** Give the Pachinko orb list a dark game-style window and move the Orb list toggle clear of the close button in the original layout.

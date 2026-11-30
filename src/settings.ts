@@ -4,7 +4,7 @@ import css from './settings.css';
 
 const categories = [
     { id: 'leagues-and-contests', label: 'Leagues and contests', keys: ['friendAndFoes', 'contestStart', 'leagueTop20', 'leagueReload', 'leagueClubmates'] },
-    { id: 'navigation-and-passes', label: 'Navigation and passes', keys: ['gameLinks', 'removePassLock', 'mythicPreviewFix', 'eventArtPreview', 'missionReload'] },
+    { id: 'navigation-and-passes', label: 'Navigation and passes', keys: ['gameLinks', 'removePassLock', 'mythicPreviewFix', 'eventArtPreview', 'missionReload', 'pachinkoOverview'] },
     { id: 'raids-and-exports', label: 'Love Raids and exports', keys: ['loveRaidsAddon', 'loveRaidsParser', 'activityParser', 'eventExport'] },
     { id: 'script-updates', label: 'Script updates', keys: ['changelog'] }
 ];

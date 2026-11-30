@@ -1,5 +1,8 @@
 # Development notes
 
+- **0.15.0**
+  - Enable Pachinko orb list to see every available machine and the matching orb counts on one page. Open the original layout at any time.
+  - Open the artwork from any row and copy direct image links from the Event Pachinko row when it is available.
 - **0.14.3**
   - League reload updates opponent data and leaves predictions to the installed simulator.
   - Keep League Tracker’s Shield, Stun, Reflect, and Execute badges in the Team column when reloading opponents.

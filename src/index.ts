@@ -17,6 +17,7 @@ import { MythicPreviewFix } from './modules/events/MythicPreviewFix';
 import { EventExport } from './modules/events/EventExport';
 import { EventArtPreview } from './modules/events/EventArtPreview';
 import { installArtViewSettings } from './modules/art-preview/artViewSettings';
+import { PachinkoOverview } from './modules/pachinko/PachinkoOverview';
 
 armContestStartupGuard();
 
@@ -58,6 +59,7 @@ function runJarvis() {
         new MissionReload(),
         new EventExport(),
         new EventArtPreview(),
+        new PachinkoOverview(),
         changelog,
         new MythicPreviewFix(),
         new GameLinks()

@@ -1,0 +1,176 @@
+body.jarvis-pachinko-orb-list #pachinko_whole > .playing-zone,
+body.jarvis-pachinko-orb-list .choosing-pachinko-game {
+    visibility: hidden !important;
+}
+
+#pachinko_whole.jarvis-pachinko-anchor {
+    position: relative;
+}
+
+#jarvis-pachinko-overview {
+    position: absolute;
+    z-index: 2;
+    inset: 1.2rem max(1.2rem, calc((100% - 66rem) / 2));
+    display: flex;
+    flex-direction: column;
+    color: #fff3fa;
+    background: #231929;
+    border: 1px solid #59405f;
+    border-radius: 1rem;
+    text-align: left;
+    text-shadow: none;
+    font: 500 16px/1.35 system-ui, sans-serif;
+    min-height: 0;
+}
+
+#jarvis-pachinko-overview > header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1.25rem;
+    background: #302135;
+    border-radius: inherit;
+}
+
+#jarvis-pachinko-overview h2 {
+    margin: 0;
+    color: inherit;
+    font: 700 1.5em/1.15 system-ui, sans-serif;
+}
+
+#jarvis-pachinko-overview[data-open="false"] {
+    inset: 0.4rem 1.25rem auto auto;
+    background: transparent;
+    border: 0;
+}
+
+#jarvis-pachinko-overview[data-open="false"] > header {
+    padding: 0;
+    background: transparent;
+}
+
+#jarvis-pachinko-overview[data-open="false"] h2,
+#jarvis-pachinko-overview[data-open="false"] .jarvis-pachinko-content {
+    display: none;
+}
+
+#jarvis-pachinko-overview .jarvis-pachinko-content {
+    min-height: 0;
+    overflow: auto;
+    padding: 0.25rem 1.25rem 0.75rem;
+}
+
+#jarvis-pachinko-overview table {
+    width: 100%;
+    border-collapse: collapse;
+    color: inherit;
+    text-align: left;
+}
+
+#jarvis-pachinko-overview th,
+#jarvis-pachinko-overview td {
+    padding: 0.55rem 0.65rem;
+    border-bottom: 1px solid #593c5a;
+    vertical-align: middle;
+}
+
+#jarvis-pachinko-overview thead th,
+#jarvis-pachinko-overview .jarvis-pachinko-balance {
+    color: #e2cbe0;
+    font-size: 0.84em;
+}
+
+#jarvis-pachinko-overview tbody th {
+    width: 34%;
+    font-weight: 650;
+}
+
+#jarvis-pachinko-overview .jarvis-pachinko-label::before {
+    content: '';
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-right: 0.55em;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fff9, transparent 60%), var(--orb, #61c89b);
+}
+
+#jarvis-pachinko-overview [data-type="great"] { --orb: #4d95f3; }
+#jarvis-pachinko-overview [data-type="epic"] { --orb: #ee8c33; }
+#jarvis-pachinko-overview [data-type="mythic"] { --orb: #db423f; }
+#jarvis-pachinko-overview [data-type="equipment"] { --orb: #a762d8; }
+
+#jarvis-pachinko-overview .jarvis-pachinko-plays,
+#jarvis-pachinko-overview [data-jarvis-pachinko-cash],
+#jarvis-pachinko-overview .jarvis-pachinko-images {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: 0.35rem 0.65rem;
+}
+
+#jarvis-pachinko-overview .jarvis-pachinko-plays > div {
+    display: grid;
+    min-width: 4rem;
+    justify-items: stretch;
+    text-align: center;
+}
+
+#jarvis-pachinko-overview .jarvis-pachinko-balance {
+    padding-top: 0.15rem;
+    font-variant-numeric: tabular-nums;
+}
+
+#jarvis-pachinko-overview [data-jarvis-pachinko-cash] { margin-top: 0.35rem; }
+#jarvis-pachinko-overview [data-jarvis-pachinko-cash]:empty { display: none; }
+
+#jarvis-pachinko-overview .jarvis-pachinko-play,
+#jarvis-pachinko-overview .jarvis-pachinko-toggle {
+    min-height: 2.2rem;
+    padding: 0.2rem 0.55rem;
+    border: 1px solid #5bc4f1;
+    border-radius: 0.45rem;
+    color: white;
+    background: linear-gradient(#086695, #007db3);
+    font: 650 0.88em/1.15 system-ui, sans-serif;
+    cursor: pointer;
+}
+
+#jarvis-pachinko-overview .jarvis-pachinko-play:is(:hover, :focus-visible):enabled,
+#jarvis-pachinko-overview .jarvis-pachinko-toggle:is(:hover, :focus-visible):enabled {
+    background: #08679a;
+}
+
+#jarvis-pachinko-overview .jarvis-pachinko-play:disabled,
+#jarvis-pachinko-overview .jarvis-pachinko-toggle:disabled {
+    color: #dfcbdc;
+    border-color: #705572;
+    background: transparent;
+    cursor: default;
+}
+
+#jarvis-pachinko-overview .jarvis-pachinko-images {
+    margin-top: 0.2rem;
+    gap: 0.25rem 0.6rem;
+}
+
+#jarvis-pachinko-overview .jarvis-pachinko-images a,
+#jarvis-pachinko-overview .jarvis-pachinko-images button {
+    color: #a5e3ff;
+    background: none;
+    border: 0;
+    padding: 0;
+    font: 500 0.79em/1.4 system-ui, sans-serif;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    cursor: pointer;
+}
+
+#jarvis-pachinko-overview .jarvis-pachinko-status {
+    color: #f5d7ed;
+    margin: 0.6rem 0 0;
+    font-size: 0.85em;
+}
+
+#jarvis-pachinko-overview .jarvis-pachinko-status:empty { display: none; }

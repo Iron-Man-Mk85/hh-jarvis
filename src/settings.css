@@ -262,6 +262,94 @@ button:is(.jarvis-contest-pin, .jarvis-contest-skip) {
     font-size: inherit;
     line-height: 1.25;
 }
+.jarvis-league-reload {
+    position: relative;
+    display: inline-flex;
+    vertical-align: middle;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: normal;
+    line-height: 1;
+}
+.jarvis-league-reload-all {
+    margin-inline-start: 0.45rem;
+}
+#leagues .league_opponent .player-panel-buttons:has(> .jarvis-league-reload-one) {
+    position: relative;
+}
+.jarvis-league-reload-one {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-start: 50%;
+    translate: -50% 0;
+}
+#leagues .jarvis-league-reload > button {
+    display: inline-grid;
+    place-items: center;
+    width: 1.55rem;
+    height: 1.55rem;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.48);
+    border-radius: 50%;
+    background: rgba(27, 12, 21, 0.72);
+    color: #fff;
+    font: 1.2rem/1 Arial, sans-serif;
+    cursor: pointer;
+}
+#leagues .jarvis-league-reload-one > button {
+    width: 0.95rem;
+    height: 0.95rem;
+    font-size: 0.85rem;
+}
+#leagues .jarvis-league-reload > button:is(:hover, :focus-visible) {
+    background: #245489;
+}
+#leagues .jarvis-league-reload :focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+}
+#leagues .jarvis-league-reload > button[aria-busy="true"] {
+    cursor: wait;
+    color: #bce2ff;
+}
+.jarvis-league-reload [aria-busy="true"] > span {
+    animation: jarvis-activity-reload-spin 0.8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+    .jarvis-league-reload [aria-busy="true"] > span {
+        animation: none;
+    }
+}
+#leagues .jarvis-league-reload[data-result="success"] > button {
+    color: #a7f2b7;
+}
+.jarvis-league-reload > [role="status"] {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+.jarvis-league-reload[data-result="error"] > [role="status"]:not(:empty) {
+    z-index: 5;
+    inset-inline-start: calc(100% + 0.25rem);
+    width: max-content;
+    height: auto;
+    max-width: 10rem;
+    padding: 0.35rem 0.45rem;
+    border-radius: 0.25rem;
+    background: #311421;
+    color: #fff;
+    clip-path: none;
+    pointer-events: none;
+}
+.jarvis-league-reload-one[data-result="error"] > [role="status"]:not(:empty) {
+    inset-inline-start: 50%;
+    inset-block-end: calc(100% + 0.25rem);
+    transform: translateX(-50%);
+}
+
 .jarvis-league-copy {
     display: inline-flex;
     align-items: center;

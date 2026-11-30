@@ -34,19 +34,23 @@ function updateTeam(row: HTMLElement, team: LeagueTeam) {
     const power = column?.querySelector('.team-power');
     if (power) power.textContent = new Intl.NumberFormat().format(Math.ceil(Number(team.total_power)));
     const themes = team.theme_elements;
-    const images = Array.from(icons?.querySelectorAll<HTMLImageElement>('img.team-theme') ?? []);
+    // League Tracker's skill badges use the same classes as its element icons.
+    const images = Array.from(icons?.querySelectorAll<HTMLImageElement>('img.team-theme[src*="pictures/girls_elements/"]') ?? []);
     if (!icons || !images.length) return;
 
     const src = themes.length ? themes.map(theme => theme.ico_url) : [images[0].src.split('/pictures/')[0] + teamThemeFallback];
-    if (images.length === src.length && images.every((image, index) => image.getAttribute('src') === src[index])) return;
-    images.forEach(image => image.remove());
+    const afterElements = images.at(-1)?.nextSibling ?? null;
     src.forEach((url, index) => {
-        const image = document.createElement('img');
-        image.className = 'team-theme icon';
+        const image = images[index] ?? document.createElement('img');
+        if (image.getAttribute('src') === url) return;
         image.src = url;
         image.setAttribute('tooltip', window.GT?.design?.[themes[index]?.flavor ?? 'balanced_theme_flavor'] ?? '');
-        icons.append(image);
+        if (!images[index]) {
+            image.className = 'team-theme icon';
+            icons.insertBefore(image, afterElements);
+        }
     });
+    images.slice(src.length).forEach(image => image.remove());
 }
 
 export function updateLeagueRow(row: HTMLElement, opponent: LeagueOpponent, boostersChanged: boolean) {

@@ -646,16 +646,21 @@ td[data-jarvis-mark] > a {
 #love-raids .jarvis-raid-copy-feedback:empty {
     opacity: 0;
 }
-:is(#home_tab_container, #market_tab_container) > .jarvis-art-launcher {
+:is(#home_tab_container, #market_tab_container) > :is(.jarvis-art-launcher, .jarvis-event-copy) {
     align-self: flex-start;
     margin: .35rem;
 }
-:is(#mega-event-tabs, .tabs-switcher:has(> #home_tab), #events .nc-panel-header .events-list) > .jarvis-art-launcher {
+:is(#mega-event-tabs, .tabs-switcher:has(> #home_tab)) > :is(.jarvis-art-launcher, .jarvis-event-copy),
+#events .nc-panel-header .events-list > .jarvis-art-launcher {
     position: relative;
     z-index: 1;
     flex: none;
     align-self: center;
     margin-inline: .5rem 0;
+}
+:is(#mega-event-tabs, .tabs-switcher:has(> #home_tab), #home_tab_container, #market_tab_container) >
+.jarvis-art-launcher + .jarvis-event-copy {
+    margin-inline-start: .25rem;
 }
 #harem_right :is(.avatar-box, .middle_part.missing_girl) > .jarvis-art-launcher {
     position: absolute;
@@ -669,8 +674,7 @@ td[data-jarvis-mark] > a {
 #quick-harem-wrapper .qh-harem > .pose:has(> .jarvis-art-launcher) {
     position: relative;
 }
-#events :is(.nc-event-container .nc-event-reward-container .nc-events-prize-locations-container .jarvis-event-copy-row,
-    .nc-panel-header .events-list) > button.jarvis-event-copy.blue_button_L {
+button.jarvis-event-copy.blue_button_L {
     flex: none;
     display: inline-flex;
     align-items: center;

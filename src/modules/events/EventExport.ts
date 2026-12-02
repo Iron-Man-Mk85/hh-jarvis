@@ -2,6 +2,7 @@ import { currentPage } from '../../game';
 import { HHModule, type ModuleSettings } from '../../HHModule';
 import { settingHelp } from '../../settingsHelp';
 import { getEventExportRule, getTitledEventLayout } from './eventExportRules';
+import { getSeasonalControls, getSeasonalPanel, getSeasonalRewardNames } from './seasonalEvent';
 import type { EventReward } from '../../game-types';
 
 // Keep the saved HH++ setting key from when Path of Attraction was the first supported layout.
@@ -30,6 +31,7 @@ export class EventExport extends HHModule {
     private titleButton: HTMLButtonElement | null = null;
     private row: HTMLElement | null = null;
     private observer: MutationObserver | null = null;
+    private syncSeasonal: (() => void) | null = null;
     private feedbackTimers = new Map<HTMLButtonElement, number>();
     private includeSources = true;
     private includeEventName = true;
@@ -39,7 +41,7 @@ export class EventExport extends HHModule {
         super({ name: baseKey, configSchema: {
             baseKey,
             default: false,
-            label: settingHelp('Event names export', 'Copy names from regular events, Mythic Days, Crazy Cumback Contest, and Path of Attraction.'),
+            label: settingHelp('Event names export', 'Copy names from regular events, Mythic Days, Crazy Cumback Contest, Path of Attraction, and Seasonal Events.'),
             subSettings: [{
                 key: 'includeSources',
                 label: settingHelp('Include event sources', 'Add a second column on supported event types when every reward has an identifiable source.'),
@@ -53,11 +55,15 @@ export class EventExport extends HHModule {
     }
 
     shouldRun() {
-        return currentPage === '/event.html';
+        return currentPage === '/event.html' || currentPage === '/seasonal.html';
     }
 
     run({ includeSources = true, [includeEventNameKey]: includeEventName = true }: ModuleSettings) {
         if (this.hasRun || !this.shouldRun()) return;
+        if (currentPage === '/seasonal.html') {
+            this.runSeasonal();
+            return;
+        }
         const event = new URLSearchParams(location.search).get('tab') ?? window.event_data?.identifier ?? '';
         const layout = getTitledEventLayout();
         const rule = getEventExportRule(event);
@@ -110,6 +116,41 @@ export class EventExport extends HHModule {
         };
         this.observer = new MutationObserver(mount);
         this.observer.observe(eventPanel, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+        mount();
+    }
+
+    private runSeasonal() {
+        this.hasRun = true;
+        const button = this.createCopyButton('Copy reward names', 'Names unavailable', async () => {
+            const panel = getSeasonalPanel();
+            if (!panel) return null;
+            const names = getSeasonalRewardNames(panel).map(sheetCell);
+            if (!names.length || names.some(name => !name)) return null;
+            const unique = [...new Set(names)];
+            await navigator.clipboard.writeText(unique.join('\n'));
+            return `${unique.length} ${unique.length === 1 ? 'name' : 'names'} copied`;
+        });
+        this.rewardButton = button;
+        const mount = () => {
+            const panel = getSeasonalPanel();
+            if (!panel) {
+                button.remove();
+                return;
+            }
+            const controls = getSeasonalControls(panel);
+            const camera = controls.querySelector(':scope > .jarvis-art-launcher');
+            if (camera) {
+                if (camera.nextElementSibling !== button) camera.after(button);
+            } else if (button.parentElement !== controls) {
+                if (controls === panel) controls.prepend(button);
+                else controls.append(button);
+            }
+        };
+
+        this.syncSeasonal = mount;
+        window.addEventListener('popstate', mount);
+        this.observer = new MutationObserver(mount);
+        this.observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
         mount();
     }
 
@@ -191,6 +232,8 @@ export class EventExport extends HHModule {
     tearDown() {
         this.observer?.disconnect();
         this.observer = null;
+        if (this.syncSeasonal) window.removeEventListener('popstate', this.syncSeasonal);
+        this.syncSeasonal = null;
         for (const timer of this.feedbackTimers.values()) clearTimeout(timer);
         this.feedbackTimers.clear();
         this.rewardButton?.remove();

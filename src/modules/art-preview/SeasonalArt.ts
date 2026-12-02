@@ -1,9 +1,7 @@
 import { $ } from '../../game';
+import { getSeasonalControls, getSeasonalPanel, seasonalMarketId } from '../events/seasonalEvent';
 import { hasPreviewArt, normalizeReward, requestRewardArt, type GameReward, type RewardArt, type RewardResponse } from './gameArt';
 import type { RewardArtEntry } from './RewardArtDialog';
-
-const overviewId = 'home_tab_container';
-const marketId = 'market_tab_container';
 
 export class SeasonalArt {
     private inventory: GameReward[] | null = null;
@@ -28,11 +26,9 @@ export class SeasonalArt {
     }
 
     getTarget() {
-        const tab = new URLSearchParams(location.search).get('tab');
-        if (tab && tab !== overviewId && tab !== marketId) return null;
-        const panel = document.getElementById(tab ?? overviewId);
+        const panel = getSeasonalPanel();
         if (!panel) return null;
-        const market = panel.id === marketId;
+        const market = panel.id === seasonalMarketId;
         const rewards = market ? this.inventory ?? this.renderedMarketRewards(panel) : window.girls ?? [];
         const seen = new Set<string>();
         const entries = rewards.flatMap((data): RewardArtEntry[] => {
@@ -43,8 +39,8 @@ export class SeasonalArt {
             const loadDetails = market && !hasPreviewArt(reward) ? () => this.loadDetails(reward, id) : undefined;
             return [{ reward, loadDetails }];
         });
-        const tabs = document.querySelector<HTMLElement>('#mega-event-tabs, .tabs-switcher:has(> #home_tab)');
-        return { host: tabs ?? panel, entries, prepend: !tabs };
+        const host = getSeasonalControls(panel);
+        return { host, entries, prepend: host === panel };
     }
 
     private renderedMarketRewards(panel: HTMLElement): GameReward[] {

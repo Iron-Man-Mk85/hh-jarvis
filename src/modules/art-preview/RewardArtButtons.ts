@@ -6,13 +6,10 @@ import { CharacterArt } from './CharacterArt';
 import { openArtInGallery, readDefaultArtFilter } from './artViewSettings';
 import { getGirlDictionary, getLoveRaids } from '../love-raids/gameData';
 import { getPathRewardTiers, isPathOfAttraction, pathEventControls } from '../events/pathOfAttraction';
+import { getEventRewardControlPosition, positionRewardControl, type RewardControlPosition } from './rewardControlPosition';
 
-interface Target {
-    host: HTMLElement;
+interface Target extends RewardControlPosition {
     entries: RewardArtEntry[];
-    anchor?: HTMLElement | null;
-    side?: 'above' | 'below' | 'right' | 'top-left';
-    leftAligned?: boolean;
     initialIndex?: number;
     prepend?: boolean;
     galleryOnOpen?: boolean;
@@ -122,8 +119,7 @@ function rewardTargets(page: string): Target[] {
             });
             const index = entries.findIndex(({ reward }) => String(reward.id_girl) === active);
             if (index > 0) entries.unshift(...entries.splice(index, 1));
-            const anchor = selected?.querySelector<HTMLElement>('.nc-events-prize-locations-container');
-            return [{ host, entries, anchor, side: 'above', leftAligned: true }];
+            return [{ ...getEventRewardControlPosition(host), entries }];
         }
         default: return [];
     }
@@ -207,7 +203,7 @@ export class RewardArtButtons {
                     this.observe(existing.layout, target);
                 }
                 existing.target = target;
-                this.position(existing.button, target);
+                positionRewardControl(existing.button, target);
                 continue;
             }
             const button = document.createElement('button');
@@ -216,7 +212,7 @@ export class RewardArtButtons {
             button.textContent = '📷';
             button.setAttribute('aria-label', 'Open artwork');
             button.setAttribute('aria-haspopup', 'dialog');
-            const launcher: Launcher = { button, target, layout: new ResizeObserver(() => this.position(button, launcher.target)) };
+            const launcher: Launcher = { button, target, layout: new ResizeObserver(() => positionRewardControl(button, launcher.target)) };
             button.addEventListener('click', event => {
                 event.stopPropagation();
                 const show = () => {
@@ -231,7 +227,7 @@ export class RewardArtButtons {
             else target.host.append(button);
             this.launchers.set(target.host, launcher);
             this.observe(launcher.layout, target);
-            this.position(button, target);
+            positionRewardControl(button, target);
         }
     }
 
@@ -251,24 +247,5 @@ export class RewardArtButtons {
             layout.observe(host);
             layout.observe(anchor);
         }
-    }
-
-    private position(button: HTMLButtonElement, { host, anchor, side, leftAligned }: Target) {
-        button.toggleAttribute('data-jarvis-art-anchor', Boolean(anchor));
-        button.toggleAttribute('data-jarvis-art-above', side === 'above');
-        button.toggleAttribute('data-jarvis-art-beside', side === 'right');
-        button.toggleAttribute('data-jarvis-art-top-left', side === 'top-left');
-        if (!anchor) return;
-        const box = host.getBoundingClientRect();
-        const edge = anchor.getBoundingClientRect();
-        if (!box.width || !box.height || !edge.width) return;
-        const beside = side === 'right';
-        const topLeft = side === 'top-left';
-        const anchorX = beside ? edge.right : edge.left + edge.width * (topLeft ? 0 : leftAligned ? .33 : .5);
-        const anchorY = beside ? edge.top + edge.height / 2 : side === 'above' || topLeft ? edge.top : edge.bottom;
-        const x = (anchorX - box.left) * host.clientWidth / box.width;
-        const y = (anchorY - box.top) * host.clientHeight / box.height;
-        button.style.setProperty('--jarvis-art-launcher-x', `${x + (beside || topLeft ? 6 : 0)}px`);
-        button.style.setProperty('--jarvis-art-launcher-y', `${y + (beside ? 0 : side === 'above' ? -4 : 4)}px`);
     }
 }

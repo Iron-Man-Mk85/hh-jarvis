@@ -1,6 +1,7 @@
 import { currentPage } from '../../game';
 import { HHModule, type ModuleSettings } from '../../HHModule';
 import { settingHelp } from '../../settingsHelp';
+import { getEventRewardControlPosition, positionRewardControl } from '../art-preview/rewardControlPosition';
 import { getEventExportRule, getTitledEventLayout } from './eventExportRules';
 import { getSeasonalControls, getSeasonalPanel, getSeasonalRewardNames } from './seasonalEvent';
 import type { EventReward } from '../../game-types';
@@ -29,8 +30,8 @@ async function copyRewardRows(rewardRows: EventReward[][][], eventName?: string)
 export class EventExport extends HHModule {
     private rewardButton: HTMLButtonElement | null = null;
     private titleButton: HTMLButtonElement | null = null;
-    private row: HTMLElement | null = null;
     private observer: MutationObserver | null = null;
+    private placementObserver: ResizeObserver | null = null;
     private syncSeasonal: (() => void) | null = null;
     private feedbackTimers = new Map<HTMLButtonElement, number>();
     private includeSources = true;
@@ -67,7 +68,7 @@ export class EventExport extends HHModule {
         const event = new URLSearchParams(location.search).get('tab') ?? window.event_data?.identifier ?? '';
         const layout = getTitledEventLayout();
         const rule = getEventExportRule(event);
-        const eventPanel = document.querySelector(layout ? '#events' : '#events .nc-event-container');
+        const eventPanel = document.querySelector<HTMLElement>(layout ? '#events' : '#events .nc-event-container');
         if ((!layout && !rule) || !eventPanel) return;
         this.hasRun = true;
         this.includeSources = includeSources;
@@ -87,36 +88,34 @@ export class EventExport extends HHModule {
                 await navigator.clipboard.writeText(name);
                 return 'Event name copied';
             });
-        }
-
-        const mount = () => {
-            if (layout) {
+            const mount = () => {
                 const controls = eventPanel.querySelector(layout.controls);
                 if (controls && rewardButton.parentElement !== controls) controls.append(rewardButton);
                 this.syncTitleButton();
-                return;
-            }
-            const source = eventPanel.querySelector('.nc-event-reward-container.selected .nc-events-prize-locations-container');
-            if (!source || this.row?.parentElement === source) return;
-
-            this.removeRow();
-            const row = document.createElement('div');
-            row.className = 'jarvis-event-copy-row';
-            const carousel = source.querySelector(':scope > .controls-button-container');
-            if (carousel) {
-                carousel.before(row);
-                row.append(carousel);
-            } else {
-                const details = source.querySelector(':scope > :is(.prize-locations-infos-container, .shards-info-container)');
-                if (details) details.after(row);
-                else source.prepend(row);
-            }
-            row.append(rewardButton);
-            this.row = row;
-        };
-        this.observer = new MutationObserver(mount);
-        this.observer.observe(eventPanel, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-        mount();
+            };
+            this.observer = new MutationObserver(mount);
+            this.observer.observe(eventPanel, { childList: true, subtree: true });
+            mount();
+        } else {
+            let position = getEventRewardControlPosition(eventPanel);
+            const resize = new ResizeObserver(() => positionRewardControl(rewardButton, position));
+            this.placementObserver = resize;
+            resize.observe(eventPanel);
+            if (position.anchor) resize.observe(position.anchor);
+            const mount = () => {
+                if (rewardButton.parentElement !== eventPanel) eventPanel.append(rewardButton);
+                const next = getEventRewardControlPosition(eventPanel);
+                if (next.anchor !== position.anchor) {
+                    if (position.anchor) resize.unobserve(position.anchor);
+                    if (next.anchor) resize.observe(next.anchor);
+                }
+                position = next;
+                positionRewardControl(rewardButton, position);
+            };
+            this.observer = new MutationObserver(mount);
+            this.observer.observe(eventPanel, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+            mount();
+        }
     }
 
     private runSeasonal() {
@@ -232,22 +231,16 @@ export class EventExport extends HHModule {
     tearDown() {
         this.observer?.disconnect();
         this.observer = null;
+        this.placementObserver?.disconnect();
+        this.placementObserver = null;
         if (this.syncSeasonal) window.removeEventListener('popstate', this.syncSeasonal);
         this.syncSeasonal = null;
         for (const timer of this.feedbackTimers.values()) clearTimeout(timer);
         this.feedbackTimers.clear();
         this.rewardButton?.remove();
         this.titleButton?.remove();
-        this.removeRow();
         this.rewardButton = null;
         this.titleButton = null;
         this.hasRun = false;
-    }
-
-    private removeRow() {
-        const nativeControls = this.row?.querySelector(':scope > .controls-button-container');
-        if (nativeControls) this.row?.replaceWith(nativeControls);
-        else this.row?.remove();
-        this.row = null;
     }
 }

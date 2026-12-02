@@ -1,5 +1,9 @@
 # Development notes
 
+- **0.15.10**
+  - Copy reward names from the Seasonal Event overview or market, including owned characters.
+  - Find the compact clipboard button beside the camera on event and Seasonal Event pages. It takes the camera's spot when the preview is off.
+  - Regular event exports recognize champion sources such as Champion #3 Leigh Raven on Pornstar Harem.
 - **0.15.9** Find the full league reload button to the left of the filter when Several QoL’s Compact League View is active.
 - **0.15.8** Reloading one league opponent now updates their row and open card from the same league snapshot, including rank, points, and booster expiry times.
 - **0.15.7**

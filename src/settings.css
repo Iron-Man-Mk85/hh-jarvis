@@ -573,16 +573,6 @@ td[data-jarvis-mark] > a {
 #events {
     --jarvis-event-text-outline: 1px 1px #000, -1px 1px #000, -1px -1px #000, 1px -1px #000;
 }
-#events .jarvis-event-copy-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: .4rem;
-    width: 100%;
-}
-#events .jarvis-event-copy-row:not(:has(.controls-button-container)) {
-    margin-block: .3rem 0;
-}
 .jarvis-art-launcher.blue_button_L {
     display: inline-flex;
     align-items: center;
@@ -597,14 +587,14 @@ td[data-jarvis-mark] > a {
     font-size: .9rem;
     line-height: 1.1;
 }
-.jarvis-art-launcher[data-jarvis-art-anchor] {
+:is(.jarvis-art-launcher, .jarvis-event-copy)[data-jarvis-art-anchor] {
     position: absolute;
     z-index: 6;
     left: var(--jarvis-art-launcher-x);
     top: var(--jarvis-art-launcher-y);
     transform: translateX(-50%);
 }
-.jarvis-art-launcher[data-jarvis-art-anchor][data-jarvis-art-above] {
+:is(.jarvis-art-launcher, .jarvis-event-copy)[data-jarvis-art-anchor][data-jarvis-art-above] {
     transform: translate(-50%, -100%);
 }
 .jarvis-art-launcher[data-jarvis-art-beside] {
@@ -613,11 +603,14 @@ td[data-jarvis-mark] > a {
 .jarvis-art-launcher[data-jarvis-art-top-left] {
     transform: none;
 }
-#events .nc-event-container > .jarvis-art-launcher:not([data-jarvis-art-anchor]) {
+#events .nc-event-container > :is(.jarvis-art-launcher, .jarvis-event-copy):not([data-jarvis-art-anchor]) {
     position: absolute;
     z-index: 6;
     left: 8%;
     top: 28%;
+}
+#events .nc-event-container:has(> .jarvis-art-launcher) > .jarvis-event-copy {
+    translate: 2.15rem;
 }
 .league_girl.hidden_girl .jarvis-art-launcher {
     display: none;

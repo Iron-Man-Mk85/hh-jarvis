@@ -63,7 +63,8 @@ function formatSource(source: EventRewardSource): string {
 
 function currentSource(reward: EventReward, kind: string, id: string) {
     const isCurrent = (source: EventRewardSource) =>
-        source.group?.name === kind && String(source.group.id) === id;
+        String(source.group?.id) === id && (source.group?.name === kind ||
+            (kind === 'event' && source.group?.name === 'champion' && source.name === 'event_champion_girl'));
     const primary = reward.source;
     if (primary && isCurrent(primary)) return formatSource(primary);
 

@@ -1,6 +1,6 @@
 import { currentPage } from '../../game';
 import type { EventReward, EventRewardSource } from '../../game-types';
-import { getSeasonRewardControlPosition, seasonRewardControls, type RewardControlPosition } from '../art-preview/rewardControlPosition';
+import { getSeasonRewardControlPosition, pathPassRewardCards, seasonRewardControls, type RewardControlPosition } from '../art-preview/rewardControlPosition';
 import { getPathRewardTiers, isPathOfAttraction, pathEventControls } from './pathOfAttraction';
 
 type SourceForReward = (reward: EventReward, id: string) => string;
@@ -39,6 +39,23 @@ const titledEventLayouts: TitledEventLayout[] = [{
 
 export function getTitledEventLayout() {
     return titledEventLayouts.find(layout => layout.matches());
+}
+
+export const pathPassPanelIds = new Map([
+    ['/path-of-valor.html', 'pov_tab_container'],
+    ['/path-of-glory.html', 'pog_tab_container']
+]);
+
+export function getPathPassRewardRows(panel: HTMLElement): EventReward[][][] {
+    const rewards = ['left_side', 'right_side'].map(side => {
+        const card = panel.querySelector(`${pathPassRewardCards}.${side}`);
+        const id = card?.getAttribute('girl-id');
+        const reward = id && window.path_girls?.find(reward => String(reward.id_girl) === id);
+        const name = (reward && reward.name) || card?.querySelector('.shards[name]')?.getAttribute('name') ||
+            card?.querySelector('.girl_name_wrap')?.textContent || undefined;
+        return [{ name }];
+    });
+    return [rewards];
 }
 
 const rules = new Map<string, ExportRule>([

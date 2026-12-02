@@ -6,7 +6,7 @@ import { CharacterArt } from './CharacterArt';
 import { openArtInGallery, readDefaultArtFilter } from './artViewSettings';
 import { getGirlDictionary, getLoveRaids } from '../love-raids/gameData';
 import { getPathRewardTiers, isPathOfAttraction, pathEventControls } from '../events/pathOfAttraction';
-import { getEventRewardControlPosition, getSeasonRewardControlPosition, positionRewardControl, seasonRewardControls, type RewardControlPosition } from './rewardControlPosition';
+import { getEventRewardControlPosition, getRewardCardControlPosition, getSeasonRewardControlPosition, pathPassRewardCards, positionRewardControl, seasonRewardControls, type RewardControlPosition } from './rewardControlPosition';
 
 interface Target extends RewardControlPosition {
     entries: RewardArtEntry[];
@@ -24,12 +24,10 @@ function first(selector: string) {
     return document.querySelector<HTMLElement>(selector);
 }
 
-function cards(selector: string, rewards: RewardArt[], side: Target['side']): Target[] {
+function cards(selector: string, rewards: RewardArt[], side: 'above' | 'below'): Target[] {
     return [...document.querySelectorAll<HTMLElement>(selector)].flatMap(card => {
         const reward = rewards.find(reward => String(reward.id_girl) === card.getAttribute('girl-id'));
-        const shards = card.querySelector<HTMLElement>(':scope > .shards_bar_wrapper .shards_bar_wrapper, :scope > .shards_bar_wrapper');
-        const inner = shards?.querySelector<HTMLElement>('.shards_bar_wrapper');
-        return target(card, reward, inner ?? shards, side, card);
+        return reward?.preview ? [{ ...getRewardCardControlPosition(card, side), entries: [{ reward, native: card }] }] : [];
     });
 }
 
@@ -72,7 +70,7 @@ function rewardTargets(page: string): Target[] {
     switch (page) {
         case '/path-of-valor.html':
         case '/path-of-glory.html':
-            return cards('.potions-paths-second-row .girl-preview[girl-id]', window.path_girls ?? [], 'below');
+            return cards(`${pathPassRewardCards}[girl-id]`, window.path_girls ?? [], 'below');
         case '/penta-drill.html': {
             const rewards = window.penta_drill_data;
             const holder = first('#rewards_tab_container #girls_holder');

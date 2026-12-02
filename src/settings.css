@@ -609,7 +609,8 @@ td[data-jarvis-mark] > a {
     left: 8%;
     top: 28%;
 }
-#events .nc-event-container:has(> .jarvis-art-launcher) > .jarvis-event-copy {
+#events .nc-event-container:has(> .jarvis-art-launcher) > .jarvis-event-copy,
+:is(#pov_tab_container, #pog_tab_container) .girl-preview.left_side:has(> .jarvis-art-launcher) > .jarvis-event-copy[data-jarvis-art-anchor] {
     translate: 2.15rem;
 }
 #seasons_tab_container .seasons_controls_holder:has(> .jarvis-art-launcher) > .jarvis-event-copy {

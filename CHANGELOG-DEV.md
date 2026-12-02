@@ -1,5 +1,6 @@
 # Development notes
 
+- **0.15.12** Copy Path of Valor and Path of Glory reward names in one row, with the free reward on the left and the paid reward on the right. The clipboard sits beside the free reward camera.
 - **0.15.11** Copy the Season title in the left column and the reward names in order down the right column. Find the clipboard beside Find Opponents, next to the camera when previews are enabled.
 - **0.15.10**
   - Copy reward names from the Seasonal Event overview or market, including owned characters.

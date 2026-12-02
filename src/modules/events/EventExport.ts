@@ -1,8 +1,8 @@
 import { currentPage } from '../../game';
 import { HHModule, type ModuleSettings } from '../../HHModule';
 import { settingHelp } from '../../settingsHelp';
-import { getEventRewardControlPosition, positionRewardControl, type RewardControlPosition } from '../art-preview/rewardControlPosition';
-import { getEventExportRule, getTitledEventLayout } from './eventExportRules';
+import { getEventRewardControlPosition, getRewardCardControlPosition, pathPassRewardCards, positionRewardControl, type RewardControlPosition } from '../art-preview/rewardControlPosition';
+import { getEventExportRule, getPathPassRewardRows, getTitledEventLayout, pathPassPanelIds } from './eventExportRules';
 import { getSeasonalControls, getSeasonalPanel, getSeasonalRewardNames } from './seasonalEvent';
 import type { EventReward } from '../../game-types';
 
@@ -42,7 +42,7 @@ export class EventExport extends HHModule {
         super({ name: baseKey, configSchema: {
             baseKey,
             default: false,
-            label: settingHelp('Event names export', 'Copy names from regular events, Mythic Days, Crazy Cumback Contest, Path of Attraction, Seasons, and Seasonal Events.'),
+            label: settingHelp('Event names export', 'Copy names from regular events, Mythic Days, Crazy Cumback Contest, Paths of Attraction, Valor and Glory, Seasons, and Seasonal Events.'),
             subSettings: [{
                 key: 'includeSources',
                 label: settingHelp('Include event sources', 'Add a second column on supported event types when every reward has an identifiable source.'),
@@ -56,13 +56,19 @@ export class EventExport extends HHModule {
     }
 
     shouldRun() {
-        return currentPage === '/event.html' || currentPage === '/seasonal.html' || currentPage === '/season.html';
+        return currentPage === '/event.html' || currentPage === '/seasonal.html' || currentPage === '/season.html' || pathPassPanelIds.has(currentPage);
     }
 
     run({ includeSources = true, [includeEventNameKey]: includeEventName = true }: ModuleSettings) {
         if (this.hasRun || !this.shouldRun()) return;
         if (currentPage === '/seasonal.html') {
             this.runSeasonal();
+            return;
+        }
+        const passPanelId = pathPassPanelIds.get(currentPage);
+        if (passPanelId) {
+            const panel = document.getElementById(passPanelId);
+            if (panel) this.runPathPass(panel);
             return;
         }
         const event = new URLSearchParams(location.search).get('tab') ?? window.event_data?.identifier ?? '';
@@ -101,11 +107,27 @@ export class EventExport extends HHModule {
             return;
         }
 
-        const getPosition = () => {
+        this.mountPositionedButtons(eventPanel, rewardButton, () => {
             if (!layout) return getEventRewardControlPosition(eventPanel);
             const controls = eventPanel.querySelector<HTMLElement>(layout.controls);
             return controls ? layout.getPosition?.(controls) : undefined;
-        };
+        });
+    }
+
+    private runPathPass(panel: HTMLElement) {
+        this.hasRun = true;
+        const button = this.createCopyButton('Copy free and paid reward names', 'Names unavailable', async () => {
+            const count = await copyRewardRows(getPathPassRewardRows(panel));
+            return count ? `${count} names copied` : null;
+        });
+        this.rewardButton = button;
+        this.mountPositionedButtons(panel, button, () => {
+            const freeCard = panel.querySelector<HTMLElement>(`${pathPassRewardCards}.left_side`);
+            return freeCard ? getRewardCardControlPosition(freeCard, 'below') : undefined;
+        });
+    }
+
+    private mountPositionedButtons(eventPanel: HTMLElement, rewardButton: HTMLButtonElement, getPosition: () => RewardControlPosition | undefined) {
         let position: RewardControlPosition | undefined;
         const place = () => {
             if (!position) return;

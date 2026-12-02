@@ -6,6 +6,13 @@ export interface RewardControlPosition {
 }
 
 export const seasonRewardControls = '#seasons_tab_container .seasons_controls_holder';
+export const pathPassRewardCards = '.potions-paths-second-row .girl-preview';
+
+export function getRewardCardControlPosition(host: HTMLElement, side: 'above' | 'below'): RewardControlPosition {
+    const shards = host.querySelector<HTMLElement>(':scope > .shards_bar_wrapper');
+    const bar = shards?.querySelector<HTMLElement>('.shards_bar_wrapper');
+    return { host, anchor: bar ?? shards, side };
+}
 
 export function getSeasonRewardControlPosition(host: HTMLElement): RewardControlPosition {
     const combatLink = host.querySelector<HTMLElement>('a[href*="/season-arena.html"]');

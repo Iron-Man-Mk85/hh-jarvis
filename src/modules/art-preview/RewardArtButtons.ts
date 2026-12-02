@@ -6,7 +6,7 @@ import { CharacterArt } from './CharacterArt';
 import { openArtInGallery, readDefaultArtFilter } from './artViewSettings';
 import { getGirlDictionary, getLoveRaids } from '../love-raids/gameData';
 import { getPathRewardTiers, isPathOfAttraction, pathEventControls } from '../events/pathOfAttraction';
-import { getEventRewardControlPosition, positionRewardControl, type RewardControlPosition } from './rewardControlPosition';
+import { getEventRewardControlPosition, getSeasonRewardControlPosition, positionRewardControl, seasonRewardControls, type RewardControlPosition } from './rewardControlPosition';
 
 interface Target extends RewardControlPosition {
     entries: RewardArtEntry[];
@@ -82,14 +82,12 @@ function rewardTargets(page: string): Target[] {
             ];
         }
         case '/season.html': {
-            const host = first('#seasons_tab_container .seasons_controls_holder');
+            const host = first(seasonRewardControls);
             if (!host) return [];
-            const combatLink = host.querySelector<HTMLElement>('a[href*="/season-arena.html"]');
-            const anchor = combatLink?.querySelector<HTMLElement>('.blue_button_L') ?? combatLink;
             const portraits = document.querySelectorAll<HTMLElement>('#seasons_tab_container #girls_holder .girl_block');
             const entries = (window.seasons_girls ?? []).flatMap((reward, index) =>
                 reward.preview ? [{ reward, native: portraits[index] }] : []);
-            return [{ host, entries, anchor, side: 'right' }];
+            return [{ ...getSeasonRewardControlPosition(host), entries }];
         }
         case '/leagues.html': {
             const host = first('.league_girl .girl-preview');

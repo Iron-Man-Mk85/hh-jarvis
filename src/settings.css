@@ -597,7 +597,7 @@ td[data-jarvis-mark] > a {
 :is(.jarvis-art-launcher, .jarvis-event-copy)[data-jarvis-art-anchor][data-jarvis-art-above] {
     transform: translate(-50%, -100%);
 }
-.jarvis-art-launcher[data-jarvis-art-beside] {
+:is(.jarvis-art-launcher, .jarvis-event-copy)[data-jarvis-art-beside] {
     transform: translateY(-50%);
 }
 .jarvis-art-launcher[data-jarvis-art-top-left] {
@@ -611,6 +611,15 @@ td[data-jarvis-mark] > a {
 }
 #events .nc-event-container:has(> .jarvis-art-launcher) > .jarvis-event-copy {
     translate: 2.15rem;
+}
+#seasons_tab_container .seasons_controls_holder:has(> .jarvis-art-launcher) > .jarvis-event-copy {
+    --jarvis-season-camera-space: 2.15rem;
+}
+#seasons_tab_container .seasons_controls_holder > .jarvis-event-copy + .jarvis-event-copy {
+    --jarvis-season-title-space: 2.15rem;
+}
+#seasons_tab_container .seasons_controls_holder > .jarvis-event-copy[data-jarvis-art-anchor] {
+    translate: calc(var(--jarvis-season-camera-space, 0rem) + var(--jarvis-season-title-space, 0rem));
 }
 .league_girl.hidden_girl .jarvis-art-launcher {
     display: none;

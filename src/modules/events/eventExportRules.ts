@@ -1,4 +1,6 @@
+import { currentPage } from '../../game';
 import type { EventReward, EventRewardSource } from '../../game-types';
+import { getSeasonRewardControlPosition, seasonRewardControls, type RewardControlPosition } from '../art-preview/rewardControlPosition';
 import { getPathRewardTiers, isPathOfAttraction, pathEventControls } from './pathOfAttraction';
 
 type SourceForReward = (reward: EventReward, id: string) => string;
@@ -6,13 +8,30 @@ interface ExportRule { source?: SourceForReward }
 
 interface TitledEventLayout {
     matches(): boolean;
+    root: string;
     controls: string;
+    getPosition?(host: HTMLElement): RewardControlPosition;
     getEventName(): string | undefined;
     getRewardRows(): EventReward[][][];
 }
 
+function getSeasonTitle() {
+    const title = document.querySelector('#seasons_tab_container #seasons_tab_title');
+    if (!title) return undefined;
+    // Other scripts append a Stats control to the title. The game's title is the direct text.
+    return [...title.childNodes].filter(node => node.nodeType === Node.TEXT_NODE).map(node => node.textContent).join(' ');
+}
+
 const titledEventLayouts: TitledEventLayout[] = [{
-    matches: isPathOfAttraction,
+    matches: () => currentPage === '/season.html',
+    root: '#seasons_tab_container',
+    controls: seasonRewardControls,
+    getPosition: getSeasonRewardControlPosition,
+    getEventName: getSeasonTitle,
+    getRewardRows: () => (window.seasons_girls ?? []).map(reward => [[reward]])
+}, {
+    matches: () => currentPage === '/event.html' && isPathOfAttraction(),
+    root: '#events',
     controls: pathEventControls,
     getEventName: () => window.event_data?.path_of_attraction?.name,
     getRewardRows: () => getPathRewardTiers({ includeOwned: true }).map(({ free, paid }) => [free, paid])

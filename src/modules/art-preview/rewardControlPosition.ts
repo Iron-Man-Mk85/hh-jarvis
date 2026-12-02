@@ -5,6 +5,14 @@ export interface RewardControlPosition {
     leftAligned?: boolean;
 }
 
+export const seasonRewardControls = '#seasons_tab_container .seasons_controls_holder';
+
+export function getSeasonRewardControlPosition(host: HTMLElement): RewardControlPosition {
+    const combatLink = host.querySelector<HTMLElement>('a[href*="/season-arena.html"]');
+    const anchor = combatLink?.querySelector<HTMLElement>('.blue_button_L') ?? combatLink;
+    return { host, anchor, side: 'right' };
+}
+
 export function getEventRewardControlPosition(host: HTMLElement): RewardControlPosition {
     const anchor = host.querySelector<HTMLElement>('.nc-event-reward-container.selected .nc-events-prize-locations-container');
     return { host, anchor, side: 'above', leftAligned: true };

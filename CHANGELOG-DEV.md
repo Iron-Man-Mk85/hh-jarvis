@@ -1,5 +1,6 @@
 # Development notes
 
+- **0.15.11** Copy the Season title in the left column and the reward names in order down the right column. Find the clipboard beside Find Opponents, next to the camera when previews are enabled.
 - **0.15.10**
   - Copy reward names from the Seasonal Event overview or market, including owned characters.
   - Find the compact clipboard button beside the camera on event and Seasonal Event pages. It takes the camera's spot when the preview is off.

@@ -75,9 +75,17 @@ function formatPrediction(value: number, precision: number) {
     return (Math.floor(Math.round(value * scale * 10) / 10) / scale).toLocaleString();
 }
 
-export function updateLeaguePrediction(row: HTMLElement, result: LeagueSimResult, showMarks: boolean) {
+export function updateLeaguePrediction(row: HTMLElement, result: LeagueSimResult | null, showMarks: boolean) {
     const column = row.querySelector('[column="power"]');
     const sim = column?.querySelector<HTMLElement>('.sim-column');
+    if (!result) {
+        if (sim && sim.textContent !== '-') {
+            sim.classList.remove('sim-column-small');
+            sim.style.removeProperty('color');
+            sim.textContent = '-';
+        }
+        return;
+    }
     const points = formatPrediction(result.avgPoints, 2);
     const percent = result.chance * 100;
     const chance = `${formatPrediction(percent, percent >= 10 ? 1 : percent >= 0.01 ? 2 : 3)}%`;
@@ -106,7 +114,7 @@ export function updateLeaguePrediction(row: HTMLElement, result: LeagueSimResult
     });
 }
 
-export function updateLeaguePredictionSummary(league: HTMLElement, results: ReadonlyMap<string, LeagueSimResult>) {
+export function updateLeaguePredictionSummary(league: HTMLElement, results: ReadonlyMap<string, LeagueSimResult | null>) {
     const simHeader = league.querySelector('.head-column[column="power"] > span');
     const challengeHeader = league.querySelector('.head-column[column="match_history_sorting"] > span');
     const tooltip = simHeader?.getAttribute('tooltip');
@@ -120,7 +128,8 @@ export function updateLeaguePredictionSummary(league: HTMLElement, results: Read
         const id = leagueId(opponent);
         const history = opponent.match_history?.[id];
         if (!Array.isArray(history)) continue;
-        const points = results.get(id)?.avgPoints ?? Number(opponent.power);
+        const prediction = results.get(id);
+        const points = prediction === undefined ? Number(opponent.power) : prediction?.avgPoints ?? 0;
         const hasPrediction = points >= 3 && points <= 25.00001;
         if (hasPrediction) {
             simulated++;

@@ -10,6 +10,8 @@ const rowsSelector = '.league_table .body-row:not(.player-row)';
 const powerSelector = '.league_opponent .average-lvl:has(.team-total-power)';
 const visible = (element: HTMLElement) => element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
 
+type Prediction = Awaited<ReturnType<typeof recalculateLeagueOpponent>> & { showInTable: boolean };
+
 function hasCompactLeagueStyle() {
     // Several QoL injects its compact rules as a stylesheet and adds no layout class.
     return Array.from(document.head.querySelectorAll('style')).some(style => {
@@ -23,9 +25,9 @@ function rowId(row: Element) {
     return row.querySelector('.nickname[id-member]')?.getAttribute('id-member') ?? '';
 }
 
-function savePrediction(opponent: LeagueOpponent, prediction: Awaited<ReturnType<typeof recalculateLeagueOpponent>>) {
+function savePrediction(opponent: LeagueOpponent, prediction: Prediction) {
     // Several QoL can install a read-only power getter for opponents it has previously simulated.
-    Reflect.set(opponent, 'power', prediction.result.avgPoints);
+    Reflect.set(opponent, 'power', prediction.showInTable ? prediction.result.avgPoints : 0);
     opponent.sim = prediction.data;
 }
 
@@ -79,7 +81,7 @@ export class LeagueReload extends HHModule {
         const rows = () => Array.from(league.querySelectorAll<HTMLElement>(rowsSelector));
         const selected = () => league.querySelector<HTMLElement>(`${rowsSelector}.selected`);
         const challengeRequests = new Set<JQueryXHR>();
-        const predictions = new Map<string, Awaited<ReturnType<typeof recalculateLeagueOpponent>>>();
+        const predictions = new Map<string, Prediction>();
         let redraw = 0;
         let showMarks = false;
         let challengeRevision = 0;
@@ -142,10 +144,11 @@ export class LeagueReload extends HHModule {
             }
             for (const row of rows()) {
                 const prediction = predictions.get(rowId(row));
-                if (prediction) updateLeaguePrediction(row, prediction.result, showMarks);
+                if (prediction) updateLeaguePrediction(row, prediction.showInTable ? prediction.result : null, showMarks);
             }
-            updateLeaguePredictionSummary(league,
-                new Map(Array.from(predictions, ([opponentId, prediction]) => [opponentId, prediction.result])));
+            const tableResults = new Map(Array.from(predictions, ([opponentId, prediction]) =>
+                [opponentId, prediction.showInTable ? prediction.result : null]));
+            updateLeaguePredictionSummary(league, tableResults);
         };
 
         const reload = async (single: boolean) => {
@@ -186,7 +189,10 @@ export class LeagueReload extends HHModule {
                 let predictionFailed = hasLeagueSimulator() && !simulationPlayer;
                 showMarks ||= !!league.querySelector('.sim-column .sim-mark');
                 const refreshed = new Set<string>();
-                const pending = new Map<string, ReturnType<typeof recalculateLeagueOpponent>>();
+                const pending = new Map<string, Promise<Prediction>>();
+                const skipFought = !!league.querySelector('.league_table [column="power"] .sim-column') &&
+                    (window.HHPlusPlus?.Helpers?.lsGet?.('HHPlusPlusConfig') as Record<string, boolean> | undefined)
+                        ?.['sim-v4_DoSimulateLeagueTable_skip'] !== false;
                 const roster = new Map((window.opponents_list ?? []).map(opponent => [leagueId(opponent), opponent]));
                 for (const row of rows()) {
                     const opponentId = rowId(row);
@@ -204,7 +210,10 @@ export class LeagueReload extends HHModule {
                     updateLeagueRow(row, opponent, boostersChanged);
                     refreshed.add(opponentId);
                     if (simulationPlayer && !pending.has(opponentId)) {
-                        pending.set(opponentId, recalculateLeagueOpponent(opponent, simulationPlayer));
+                        const history = opponent.match_history?.[opponentId];
+                        const showInTable = !(skipFought && Array.isArray(history) && history.filter(Boolean).length >= 3);
+                        pending.set(opponentId, recalculateLeagueOpponent(opponent, simulationPlayer)
+                            .then(prediction => ({ ...prediction, showInTable })));
                     }
                 }
 

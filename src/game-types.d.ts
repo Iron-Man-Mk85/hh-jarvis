@@ -70,15 +70,39 @@ export interface LeagueFighter {
     defense?: number;
     remaining_ego?: number;
     chance?: number;
+    hasAME?: boolean;
     team?: LeagueTeam;
 }
 
 export interface LeagueTeam {
+    id_team?: GameId;
+    theme?: string;
     caracs: { damage: number; defense: number; ego: number; chance: number };
     total_power: GameId;
     power_display: GameId;
-    theme_elements: { ico_url: string; flavor: string }[];
+    theme_elements: { ico_url: string; flavor: string; domination?: string }[];
     girls: { skills?: Record<string, { level?: GameId }> }[];
+}
+
+export interface LeagueSimResult {
+    avgPoints: number;
+    chance: number;
+    minPoints: number;
+    alwaysWin: boolean;
+    neverWin: boolean;
+}
+
+interface LeagueSimContext {
+    playerTeam?: LeagueTeam;
+    opponentTeam?: LeagueTeam;
+    mythicBoosterMultiplier?: number;
+}
+
+export interface LeagueLegacyResult {
+    points?: Record<string, number>;
+    win?: number;
+    scoreClass?: string;
+    forSim?: LeagueSimContext;
 }
 
 export type LeagueMatch = { attacker_won: string; match_points: GameId } | null;
@@ -104,7 +128,7 @@ export interface LeagueOpponent {
     match_history_sorting?: number;
     can_fight?: number;
     power?: number;
-    sim?: unknown;
+    sim?: LeagueLegacyResult;
 }
 
 interface GameAjax {
@@ -128,11 +152,20 @@ declare global {
             runModules(): void;
         };
         HHPlusPlus: {
+            League?: new (main?: boolean, player?: LeagueFighter, opponent?: LeagueOpponent) => {
+                extract(): unknown;
+                display(result: LeagueLegacyResult): void;
+            };
+            Simulator?: new (matchup: unknown) => { run(): LeagueLegacyResult };
             Helpers: {
                 doWhenSelectorAvailable(selector: string, callback: () => void): void;
                 getGirlDictionary(): Promise<ReadonlyMap<string, GirlData>>;
                 getHref(path: string): string;
+                lsGet?(key: string): unknown;
             };
+        };
+        HHBattleSimulator?: {
+            simulateFromTeams(player: LeagueTeam, opponent: LeagueTeam, multiplier: number): Promise<LeagueSimResult>;
         };
         contests?: {
             active?: ContestData[] | Record<string, ContestData>;

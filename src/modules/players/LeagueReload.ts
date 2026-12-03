@@ -1,8 +1,10 @@
 import { $, currentPage } from '../../game';
+import type { LeagueOpponent } from '../../game-types';
 import { HHModule } from '../../HHModule';
 import { settingHelp } from '../../settingsHelp';
 import { leagueId, loadLeague, mergeLeagueOpponent } from './leagueRefreshData';
-import { updateLeagueRow } from './leagueRefreshView';
+import { getLeagueSimulationPlayer, hasLeagueSimulator, recalculateLeagueOpponent } from './leagueRefreshSimulation';
+import { updateLeaguePrediction, updateLeaguePredictionSummary, updateLeagueRow } from './leagueRefreshView';
 
 const rowsSelector = '.league_table .body-row:not(.player-row)';
 const powerSelector = '.league_opponent .average-lvl:has(.team-total-power)';
@@ -19,6 +21,12 @@ function hasCompactLeagueStyle() {
 
 function rowId(row: Element) {
     return row.querySelector('.nickname[id-member]')?.getAttribute('id-member') ?? '';
+}
+
+function savePrediction(opponent: LeagueOpponent, prediction: Awaited<ReturnType<typeof recalculateLeagueOpponent>>) {
+    // Several QoL can install a read-only power getter for opponents it has previously simulated.
+    Reflect.set(opponent, 'power', prediction.result.avgPoints);
+    opponent.sim = prediction.data;
 }
 
 function reloadControl(label: string, kind: 'all' | 'one', reload: () => void) {
@@ -71,6 +79,9 @@ export class LeagueReload extends HHModule {
         const rows = () => Array.from(league.querySelectorAll<HTMLElement>(rowsSelector));
         const selected = () => league.querySelector<HTMLElement>(`${rowsSelector}.selected`);
         const challengeRequests = new Set<JQueryXHR>();
+        const predictions = new Map<string, Awaited<ReturnType<typeof recalculateLeagueOpponent>>>();
+        let redraw = 0;
+        let showMarks = false;
         let challengeRevision = 0;
         let busy = false;
         let statusTimer = 0;
@@ -123,6 +134,20 @@ export class LeagueReload extends HHModule {
             }, success ? 1800 : 5000);
         };
 
+        const redrawPredictions = () => {
+            const roster = window.opponents_list ?? [];
+            for (const opponent of roster) {
+                const prediction = predictions.get(leagueId(opponent));
+                if (prediction) savePrediction(opponent, prediction);
+            }
+            for (const row of rows()) {
+                const prediction = predictions.get(rowId(row));
+                if (prediction) updateLeaguePrediction(row, prediction.result, showMarks);
+            }
+            updateLeaguePredictionSummary(league,
+                new Map(Array.from(predictions, ([opponentId, prediction]) => [opponentId, prediction.result])));
+        };
+
         const reload = async (single: boolean) => {
             if (busy || signal.aborted) return;
             const target = single ? one : all;
@@ -147,7 +172,9 @@ export class LeagueReload extends HHModule {
             target.button.setAttribute('aria-busy', 'true');
             const revision = challengeRevision;
             try {
-                const snapshots = await loadLeague(targets, signal);
+                const snapshots = await loadLeague(signal);
+                const simulationPlayer = !signal.aborted && revision === challengeRevision && !battlePending()
+                    ? await getLeagueSimulationPlayer(snapshots, id, signal) : undefined;
 
                 if (signal.aborted) return;
                 if (revision !== challengeRevision || battlePending()) {
@@ -156,7 +183,10 @@ export class LeagueReload extends HHModule {
                 }
 
                 let missed = false;
+                let predictionFailed = hasLeagueSimulator() && !simulationPlayer;
+                showMarks ||= !!league.querySelector('.sim-column .sim-mark');
                 const refreshed = new Set<string>();
+                const pending = new Map<string, ReturnType<typeof recalculateLeagueOpponent>>();
                 const roster = new Map((window.opponents_list ?? []).map(opponent => [leagueId(opponent), opponent]));
                 for (const row of rows()) {
                     const opponentId = rowId(row);
@@ -173,7 +203,23 @@ export class LeagueReload extends HHModule {
                     mergeLeagueOpponent(opponent, snapshot);
                     updateLeagueRow(row, opponent, boostersChanged);
                     refreshed.add(opponentId);
+                    if (simulationPlayer && !pending.has(opponentId)) {
+                        pending.set(opponentId, recalculateLeagueOpponent(opponent, simulationPlayer));
+                    }
                 }
+
+                const results = await Promise.allSettled(pending.values());
+                if (signal.aborted) return;
+                if (revision !== challengeRevision || battlePending()) {
+                    showResult(target, 'A challenge was started. Try reloading again.');
+                    return;
+                }
+                Array.from(pending.keys()).forEach((opponentId, index) => {
+                    const prediction = results[index];
+                    if (prediction.status === 'fulfilled') predictions.set(opponentId, prediction.value);
+                    else predictionFailed = true;
+                });
+                if (pending.size) redrawPredictions();
 
                 const current = selected();
                 const card = league.querySelector<HTMLElement>(powerSelector);
@@ -189,7 +235,8 @@ export class LeagueReload extends HHModule {
                 if (single && one.control.dataset.opponent !== id) return;
                 if (!refreshed.size) showResult(target, single ? 'Couldn’t reload this opponent.' : 'Couldn’t reload the opponents.');
                 else if (missed) showResult(target, 'Some opponents couldn’t be reloaded.');
-                else showResult(target, 'Refreshed', true);
+                else if (predictionFailed) showResult(target, 'Opponent data refreshed. Some predictions couldn’t be recalculated.');
+                else showResult(target, pending.size ? 'Predictions refreshed' : 'Refreshed', true);
             } catch {
                 if (!signal.aborted && (!single || one.control.dataset.opponent === id)) showResult(target,
                     single ? 'Couldn’t reload this opponent.' : 'Couldn’t reload the opponents.');
@@ -201,6 +248,14 @@ export class LeagueReload extends HHModule {
 
         const mountTargets = '.body-row, .player_team_block, .league_table, #league_filter, .page-title';
         this.observer = new MutationObserver(records => {
+            // Simulator scripts can restore their initial results when the game rebuilds the table.
+            if (predictions.size && !redraw && records.some(record => record.target instanceof Element &&
+                record.target.matches('.league_table .data-list, .head-column[column="power"] > span'))) {
+                redraw = requestAnimationFrame(() => {
+                    redraw = 0;
+                    redrawPredictions();
+                });
+            }
             if (records.some(record => record.target === document.head || record.target instanceof HTMLStyleElement ||
                 [...record.addedNodes, ...record.removedNodes].some(node => node instanceof Element &&
                     (node.matches(mountTargets) || node.querySelector(mountTargets))))) mount();
@@ -210,6 +265,7 @@ export class LeagueReload extends HHModule {
         window.addEventListener('resize', mount, { signal });
         signal.addEventListener('abort', () => {
             clearTimeout(statusTimer);
+            cancelAnimationFrame(redraw);
             $(document).off('.jarvisLeagueReload');
             all.control.remove();
             one.control.remove();

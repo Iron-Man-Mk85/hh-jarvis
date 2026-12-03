@@ -1,4 +1,4 @@
-import type { LeagueBooster, LeagueOpponent, LeagueSimResult, LeagueTeam } from '../../game-types';
+import type { LeagueBooster, LeagueOpponent, LeagueTeam } from '../../game-types';
 import { hasLeagueTeam, leagueId } from './leagueRefreshData';
 
 const teamThemeFallback = '/pictures/girls_elements/Multicolored.png';
@@ -68,84 +68,6 @@ function updateBoosters(row: HTMLElement, boosters: LeagueBooster[]) {
         fragment.append(showProgress ? withBoosterProgress(slot, booster) : slot);
     }
     slots.replaceChildren(fragment);
-}
-
-function formatPrediction(value: number, precision: number) {
-    const scale = 10 ** precision;
-    return (Math.floor(Math.round(value * scale * 10) / 10) / scale).toLocaleString();
-}
-
-export function updateLeaguePrediction(row: HTMLElement, result: LeagueSimResult | null, showMarks: boolean) {
-    const column = row.querySelector('[column="power"]');
-    const sim = column?.querySelector<HTMLElement>('.sim-column');
-    if (!result) {
-        if (sim && sim.textContent !== '-') {
-            sim.classList.remove('sim-column-small');
-            sim.style.removeProperty('color');
-            sim.textContent = '-';
-        }
-        return;
-    }
-    const points = formatPrediction(result.avgPoints, 2);
-    const percent = result.chance * 100;
-    const chance = `${formatPrediction(percent, percent >= 10 ? 1 : percent >= 0.01 ? 2 : 3)}%`;
-    if (!sim) {
-        updateText(column?.querySelector('.matchRating-expected .matchRating-value') ?? null, points);
-        updateText(column?.querySelector('.matchRating-win-chance .matchRating-value') ?? null, chance);
-        return;
-    }
-
-    const cells = sim.classList.contains('sim-column-small') ? Array.from(sim.children) as HTMLElement[] : [sim];
-    [
-        { value: points, mark: result.minPoints >= 25 ? 'vCheck_mix_icn' : '', rating: (result.avgPoints - 3) / 22 },
-        { value: chance, mark: result.alwaysWin ? 'vCheck_mix_icn' : result.neverWin ? 'xUncheck_mix_icn' : '', rating: result.chance }
-    ].forEach(({ value, mark, rating }, index) => {
-        const cell = cells[index];
-        if (!cell) return;
-        const oldMark = cell.querySelector('.sim-mark');
-        if (showMarks && mark) {
-            const icon = oldMark ?? document.createElement('div');
-            icon.className = `${mark} sim-mark`;
-            if (!oldMark) cell.prepend(icon);
-        } else oldMark?.remove();
-        const hue = 120 * Math.min(1, Math.max(0, rating)) ** 3;
-        cell.style.color = `hsl(${hue} 100% 50%)`;
-        updateText(cell, value);
-    });
-}
-
-export function updateLeaguePredictionSummary(league: HTMLElement, results: ReadonlyMap<string, LeagueSimResult | null>) {
-    const simHeader = league.querySelector('.head-column[column="power"] > span');
-    const challengeHeader = league.querySelector('.head-column[column="match_history_sorting"] > span');
-    const tooltip = simHeader?.getAttribute('tooltip');
-    if (!tooltip?.includes('Sum:') || !tooltip.includes('Average:')) return;
-
-    let simulated = 0;
-    let sum = 0;
-    let expectedScore = 0;
-    let totalChallenges = 0;
-    for (const opponent of window.opponents_list ?? []) {
-        const id = leagueId(opponent);
-        const history = opponent.match_history?.[id];
-        if (!Array.isArray(history)) continue;
-        const prediction = results.get(id);
-        const points = prediction === undefined ? Number(opponent.power) : prediction?.avgPoints ?? 0;
-        const hasPrediction = points >= 3 && points <= 25.00001;
-        if (hasPrediction) {
-            simulated++;
-            sum += points;
-        }
-        const completed = history.filter(match => match != null);
-        totalChallenges += 3;
-        expectedScore += completed.reduce((score, match) => score + Number(match.match_points), 0);
-        if (hasPrediction) expectedScore += points * (3 - completed.length);
-    }
-    if (!simulated) return;
-    const average = (points: number) => formatPrediction(points, points > 24.9 ? 3 : 2);
-    simHeader?.setAttribute('tooltip', `Sum: <em>${formatPrediction(sum * 3, 1)}</em><br>Average: <em>${average(sum / simulated)}</em>`);
-    if (totalChallenges && challengeHeader?.getAttribute('tooltip')?.includes('Score expected:')) {
-        challengeHeader.setAttribute('tooltip', `Score expected: <em>${formatPrediction(expectedScore, 1)}</em><br>Average: <em>${average(expectedScore / totalChallenges)}</em>`);
-    }
 }
 
 function updateTeam(row: HTMLElement, team: LeagueTeam) {

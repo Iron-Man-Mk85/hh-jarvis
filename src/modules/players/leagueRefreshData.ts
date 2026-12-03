@@ -9,7 +9,8 @@ export function hasLeagueTeam(player?: LeagueFighter): player is LeagueFighter &
         Array.isArray(player.team.theme_elements) && Number.isFinite(Number(player.team.total_power));
 }
 
-async function fetchLeaguePage(path: string, signal: AbortSignal) {
+export async function loadLeague(targets: ReadonlySet<string>, signal: AbortSignal) {
+    const path = '/leagues.html';
     const url = window.shared?.general?.getDocumentHref?.(path) ?? path;
     const response = await fetch(url, {
         cache: 'no-store',
@@ -18,34 +19,13 @@ async function fetchLeaguePage(path: string, signal: AbortSignal) {
         signal: AbortSignal.any([signal, AbortSignal.timeout(15000)])
     });
     if (!response.ok) throw new Error('League request failed');
-    return response.text();
-}
-
-export async function loadLeague(signal: AbortSignal) {
-    const html = await fetchLeaguePage('/leagues.html', signal);
+    const html = await response.text();
     // The roster supplies standings and booster times along with the fighter data for the card.
     const payload = html.match(/^[\t ]*var opponents_list\s*=\s*(\[[^\r\n]*\])[\t ;]*\r?$/m)?.[1];
     const roster = payload && JSON.parse(payload) as LeagueOpponent[];
     if (!Array.isArray(roster) || !roster.length) throw new Error('League standings are unavailable');
-    return new Map(roster.filter(opponent => leagueId(opponent) && hasLeagueTeam(opponent.player))
+    return new Map(roster.filter(opponent => targets.has(leagueId(opponent)) && hasLeagueTeam(opponent.player))
         .map(opponent => [leagueId(opponent), opponent]));
-}
-
-export async function loadLeaguePlayer(id: string, signal: AbortSignal) {
-    const html = await fetchLeaguePage(`/leagues-pre-battle.html?id_opponent=${id}`, signal);
-    const hero = html.match(/\bvar hero_data\s*=\s*(\{[^\r\n]*\})[\t ;]*\r?$/m)?.[1];
-    const opponent = html.match(/\bvar opponent_fighter\s*=\s*\{\s*player\s*:\s*(\{[^\r\n]*\}),/)?.[1];
-    const player: LeagueFighter | undefined = hero ? JSON.parse(hero) : undefined;
-    const rival: LeagueFighter | undefined = opponent ? JSON.parse(opponent) : undefined;
-    if (!hasLeagueTeam(player) || !hasLeagueTeam(rival) || String(rival.id_fighter) !== id) return;
-
-    // The pre-battle attack includes both elemental dominance and the player's league booster.
-    const dominated = new Set((rival.team.theme ?? '').split(','));
-    const elements = ['fire', 'nature', 'stone', 'sun', 'water'];
-    const advantages = player.team.theme_elements.filter(({ domination }) =>
-        domination && elements.includes(domination) && dominated.has(domination)).length;
-    const multiplier = Math.round(100 * Number(player.damage) / (player.team.caracs.damage * (1 + advantages / 10))) / 100;
-    if (Number.isFinite(multiplier) && multiplier > 0) return { player, multiplier };
 }
 
 export function mergeLeagueOpponent(opponent: LeagueOpponent, snapshot: LeagueOpponent) {

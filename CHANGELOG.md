@@ -1,5 +1,9 @@
 # Changelog
 
+- **0.15.16**
+  - fix refresh full league opponents predictions
+  - copy girls names from SE, season, PoV, PoG
+  - include champions as sources
 - **0.15.9** Find the full league reload button to the left of the filter when Several QoL’s Compact League View is active.
 - **0.15.8**
   - Enable Pachinko quick view to see all available machines, free spins, orb counts, and play options in one place. Preview the artwork, copy image links, and choose which view opens by default.

@@ -573,16 +573,6 @@ td[data-jarvis-mark] > a {
 #events {
     --jarvis-event-text-outline: 1px 1px #000, -1px 1px #000, -1px -1px #000, 1px -1px #000;
 }
-#events .jarvis-event-copy-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: .4rem;
-    width: 100%;
-}
-#events .jarvis-event-copy-row:not(:has(.controls-button-container)) {
-    margin-block: .3rem 0;
-}
 .jarvis-art-launcher.blue_button_L {
     display: inline-flex;
     align-items: center;
@@ -597,27 +587,40 @@ td[data-jarvis-mark] > a {
     font-size: .9rem;
     line-height: 1.1;
 }
-.jarvis-art-launcher[data-jarvis-art-anchor] {
+:is(.jarvis-art-launcher, .jarvis-event-copy)[data-jarvis-art-anchor] {
     position: absolute;
     z-index: 6;
     left: var(--jarvis-art-launcher-x);
     top: var(--jarvis-art-launcher-y);
     transform: translateX(-50%);
 }
-.jarvis-art-launcher[data-jarvis-art-anchor][data-jarvis-art-above] {
+:is(.jarvis-art-launcher, .jarvis-event-copy)[data-jarvis-art-anchor][data-jarvis-art-above] {
     transform: translate(-50%, -100%);
 }
-.jarvis-art-launcher[data-jarvis-art-beside] {
+:is(.jarvis-art-launcher, .jarvis-event-copy)[data-jarvis-art-beside] {
     transform: translateY(-50%);
 }
 .jarvis-art-launcher[data-jarvis-art-top-left] {
     transform: none;
 }
-#events .nc-event-container > .jarvis-art-launcher:not([data-jarvis-art-anchor]) {
+#events .nc-event-container > :is(.jarvis-art-launcher, .jarvis-event-copy):not([data-jarvis-art-anchor]) {
     position: absolute;
     z-index: 6;
     left: 8%;
     top: 28%;
+}
+#events .nc-event-container:has(> .jarvis-art-launcher) > .jarvis-event-copy,
+:is(#pov_tab_container, #pog_tab_container) .girl-preview.left_side:has(> .jarvis-art-launcher) > .jarvis-event-copy[data-jarvis-art-anchor] {
+    translate: 2.15rem;
+}
+#seasons_tab_container .seasons_controls_holder:has(> .jarvis-art-launcher) > .jarvis-event-copy {
+    --jarvis-season-camera-space: 2.15rem;
+}
+#seasons_tab_container .seasons_controls_holder > .jarvis-event-copy + .jarvis-event-copy {
+    --jarvis-season-title-space: 2.15rem;
+}
+#seasons_tab_container .seasons_controls_holder > .jarvis-event-copy[data-jarvis-art-anchor] {
+    translate: calc(var(--jarvis-season-camera-space, 0rem) + var(--jarvis-season-title-space, 0rem));
 }
 .league_girl.hidden_girl .jarvis-art-launcher {
     display: none;
@@ -646,16 +649,21 @@ td[data-jarvis-mark] > a {
 #love-raids .jarvis-raid-copy-feedback:empty {
     opacity: 0;
 }
-:is(#home_tab_container, #market_tab_container) > .jarvis-art-launcher {
+:is(#home_tab_container, #market_tab_container) > :is(.jarvis-art-launcher, .jarvis-event-copy) {
     align-self: flex-start;
     margin: .35rem;
 }
-:is(#mega-event-tabs, .tabs-switcher:has(> #home_tab), #events .nc-panel-header .events-list) > .jarvis-art-launcher {
+:is(#mega-event-tabs, .tabs-switcher:has(> #home_tab)) > :is(.jarvis-art-launcher, .jarvis-event-copy),
+#events .nc-panel-header .events-list > .jarvis-art-launcher {
     position: relative;
     z-index: 1;
     flex: none;
     align-self: center;
     margin-inline: .5rem 0;
+}
+:is(#mega-event-tabs, .tabs-switcher:has(> #home_tab), #home_tab_container, #market_tab_container) >
+.jarvis-art-launcher + .jarvis-event-copy {
+    margin-inline-start: .25rem;
 }
 #harem_right :is(.avatar-box, .middle_part.missing_girl) > .jarvis-art-launcher {
     position: absolute;
@@ -669,8 +677,7 @@ td[data-jarvis-mark] > a {
 #quick-harem-wrapper .qh-harem > .pose:has(> .jarvis-art-launcher) {
     position: relative;
 }
-#events :is(.nc-event-container .nc-event-reward-container .nc-events-prize-locations-container .jarvis-event-copy-row,
-    .nc-panel-header .events-list) > button.jarvis-event-copy.blue_button_L {
+button.jarvis-event-copy.blue_button_L {
     flex: none;
     display: inline-flex;
     align-items: center;

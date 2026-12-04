@@ -1,5 +1,16 @@
 import type { LeagueFighter, LeagueOpponent, LeagueTeam } from '../../game-types';
 
+export const leaguePage = '/leagues.html';
+export const leagueRowsSelector = '.league_table .body-row:not(.player-row)';
+
+export function leagueRowId(row: Element) {
+    return row.querySelector('.nickname[id-member]')?.getAttribute('id-member') ?? '';
+}
+
+export function leaguePageUrl() {
+    return window.shared?.general?.getDocumentHref?.(leaguePage) ?? leaguePage;
+}
+
 export function leagueId(opponent?: LeagueOpponent) {
     return String(opponent?.player?.id_fighter ?? '');
 }
@@ -10,9 +21,7 @@ export function hasLeagueTeam(player?: LeagueFighter): player is LeagueFighter &
 }
 
 export async function loadLeague(targets: ReadonlySet<string>, signal: AbortSignal) {
-    const path = '/leagues.html';
-    const url = window.shared?.general?.getDocumentHref?.(path) ?? path;
-    const response = await fetch(url, {
+    const response = await fetch(leaguePageUrl(), {
         cache: 'no-store',
         mode: 'same-origin',
         redirect: 'error',

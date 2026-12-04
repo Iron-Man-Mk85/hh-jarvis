@@ -5,6 +5,7 @@ import { armContestStartupGuard, ContestStart } from './modules/contests/Contest
 import { installContestSettings } from './modules/contests/contestPreferences';
 import { LeagueTop20 } from './modules/players/LeagueTop20';
 import { LeagueReload } from './modules/players/LeagueReload';
+import { isLeagueSimulationFrame } from './modules/players/leagueSimulationFrame';
 import { installLeagueClubmatesSettings, LeagueClubmates } from './modules/players/LeagueClubmates';
 import { RemovePassLock } from './modules/progression/RemovePassLock';
 import { LoveRaidsAddon } from './modules/love-raids/LoveRaidsAddon';
@@ -95,4 +96,4 @@ function runJarvis() {
     }, 1)
 }
 
-runJarvis();
+if (!isLeagueSimulationFrame()) runJarvis();

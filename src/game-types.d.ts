@@ -104,7 +104,14 @@ export interface LeagueOpponent {
     match_history_sorting?: number;
     can_fight?: number;
     power?: number;
-    sim?: unknown;
+    sim?: {
+        forSim?: {
+            playerTeam?: LeagueTeam;
+            opponentTeam?: LeagueTeam;
+            mythicBoosterMultiplier?: number;
+            hasAssumptions?: boolean;
+        };
+    };
 }
 
 interface GameAjax {
@@ -171,6 +178,7 @@ declare global {
             girl_animation?: GirlAnimationRenderer;
         };
         opponents_list?: LeagueOpponent[];
+        HHBattleSimulator?: { simulateFromTeams?: unknown };
         number_reduce?(value: number): string;
         current_tier_number?: number | string;
         max_league?: number | string;

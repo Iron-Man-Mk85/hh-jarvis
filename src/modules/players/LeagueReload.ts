@@ -1,10 +1,11 @@
 import { $, currentPage } from '../../game';
 import { HHModule } from '../../HHModule';
 import { settingHelp } from '../../settingsHelp';
-import { leagueId, loadLeague, mergeLeagueOpponent } from './leagueRefreshData';
+import { leagueId, leaguePage, leagueRowId, leagueRowsSelector, loadLeague, mergeLeagueOpponent } from './leagueRefreshData';
 import { updateLeagueRow } from './leagueRefreshView';
+import { hasLeagueSimulation, leagueSimulationWasRedrawn, loadLeagueSimulation, showLeagueSimulation } from './leagueSimulationFrame';
+import type { LeagueSimulationSnapshot } from './leagueSimulationFrame';
 
-const rowsSelector = '.league_table .body-row:not(.player-row)';
 const powerSelector = '.league_opponent .average-lvl:has(.team-total-power)';
 const visible = (element: HTMLElement) => element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
 
@@ -15,10 +16,6 @@ function hasCompactLeagueStyle() {
         return /#leagues\s*>\s*\.page-title\b/.test(css) && css.includes('.league_tier_progress') &&
             css.includes('#league_filter') && css.includes('.league_table.player-row-pinned');
     });
-}
-
-function rowId(row: Element) {
-    return row.querySelector('.nickname[id-member]')?.getAttribute('id-member') ?? '';
 }
 
 function reloadControl(label: string, kind: 'all' | 'one', reload: () => void) {
@@ -52,12 +49,12 @@ export class LeagueReload extends HHModule {
         super({ name: baseKey, configSchema: {
             baseKey,
             default: true,
-            label: settingHelp('League reload', 'Refresh the visible opponents or update the open opponent’s row and card, including booster times.')
+            label: settingHelp('League reload', 'Refresh visible opponents and the Sim v4 table, or update the open opponent’s row and card.')
         } });
     }
 
     shouldRun() {
-        return currentPage === '/leagues.html';
+        return currentPage === leaguePage;
     }
 
     run() {
@@ -68,12 +65,14 @@ export class LeagueReload extends HHModule {
         const { signal } = this.active = new AbortController();
         const all = reloadControl('Reload visible league opponents', 'all', () => void reload(false));
         const one = reloadControl('Reload this opponent', 'one', () => void reload(true));
-        const rows = () => Array.from(league.querySelectorAll<HTMLElement>(rowsSelector));
-        const selected = () => league.querySelector<HTMLElement>(`${rowsSelector}.selected`);
+        const rows = () => Array.from(league.querySelectorAll<HTMLElement>(leagueRowsSelector));
+        const selected = () => league.querySelector<HTMLElement>(`${leagueRowsSelector}.selected`);
         const challengeRequests = new Set<JQueryXHR>();
         let challengeRevision = 0;
         let busy = false;
         let statusTimer = 0;
+        let simulation: LeagueSimulationSnapshot | undefined;
+        let simulationRedraw = 0;
 
         $(document).on('ajaxSend.jarvisLeagueReload', (_event, xhr, options) => {
             const url = new URL(options.url ?? location.href, location.href);
@@ -88,7 +87,7 @@ export class LeagueReload extends HHModule {
                 !!selected()?.querySelector('[column="can_fight"] a'));
 
         const mount = () => {
-            const hasRows = !!league.querySelector(rowsSelector);
+            const hasRows = !!league.querySelector(leagueRowsSelector);
             const title = league.querySelector(':scope > .page-title');
             const filter = league.querySelector<HTMLElement>('#league_filter');
             const compactFilter = hasRows && title && filter && getComputedStyle(title).display === 'none' &&
@@ -106,7 +105,7 @@ export class LeagueReload extends HHModule {
             const power = league.querySelector(powerSelector);
             if (power && row) {
                 if (one.control.parentElement !== power) power.prepend(one.control);
-                const id = rowId(row);
+                const id = leagueRowId(row);
                 if (one.control.dataset.opponent !== id) {
                     one.control.dataset.opponent = id;
                     one.status.textContent = '';
@@ -135,9 +134,9 @@ export class LeagueReload extends HHModule {
                 showResult(target, 'Wait for the challenge to finish.');
                 return;
             }
-            const id = rowId(selected() ?? league);
+            const id = leagueRowId(selected() ?? league);
             if (single && !/^\d+$/.test(id)) return;
-            const targets = new Set(single ? [id] : rows().filter(visible).map(rowId).filter(Boolean));
+            const targets = new Set(single ? [id] : rows().filter(visible).map(leagueRowId).filter(Boolean));
             if (!targets.size) {
                 showResult(target, 'No opponents are visible.');
                 return;
@@ -147,7 +146,10 @@ export class LeagueReload extends HHModule {
             target.button.setAttribute('aria-busy', 'true');
             const revision = challengeRevision;
             try {
-                const snapshots = await loadLeague(targets, signal);
+                const refreshSimulation = !single && hasLeagueSimulation(league);
+                const frame = refreshSimulation ? await loadLeagueSimulation(signal).catch(() => undefined) : undefined;
+                if (signal.aborted) return;
+                const snapshots = frame?.opponents ?? await loadLeague(targets, signal);
 
                 if (signal.aborted) return;
                 if (revision !== challengeRevision || battlePending()) {
@@ -159,7 +161,7 @@ export class LeagueReload extends HHModule {
                 const refreshed = new Set<string>();
                 const roster = new Map((window.opponents_list ?? []).map(opponent => [leagueId(opponent), opponent]));
                 for (const row of rows()) {
-                    const opponentId = rowId(row);
+                    const opponentId = leagueRowId(row);
                     if (!targets.has(opponentId) || (!single && !visible(row))) continue;
                     const opponent = roster.get(opponentId);
                     const snapshot = snapshots.get(opponentId);
@@ -171,13 +173,23 @@ export class LeagueReload extends HHModule {
                         JSON.stringify(opponent.boosters) !== JSON.stringify(snapshot.boosters);
                     // Other scripts capture roster and player references, so patch those objects in place.
                     mergeLeagueOpponent(opponent, snapshot);
+                    const sim = opponent.sim;
+                    if (sim?.forSim) {
+                        const { playerTeam, mythicBoosterMultiplier, hasAssumptions } = snapshot.sim?.forSim ?? sim.forSim;
+                        // Sim v4 rebuilds its card result and tooltips when the matchup has no cached result.
+                        sim.forSim = { playerTeam, opponentTeam: opponent.player.team, mythicBoosterMultiplier, hasAssumptions };
+                    }
                     updateLeagueRow(row, opponent, boostersChanged);
                     refreshed.add(opponentId);
                 }
 
+                if (frame) {
+                    simulation = frame;
+                    showLeagueSimulation(league, frame);
+                }
                 const current = selected();
                 const card = league.querySelector<HTMLElement>(powerSelector);
-                if (current && card && visible(card) && refreshed.has(rowId(current))) {
+                if (current && card && visible(card) && refreshed.has(leagueRowId(current))) {
                     const focused = document.activeElement === one.button;
                     // Leagues++ redraws its card and simulator output on row selection.
                     // League Tracker uses the rank cell for marks.
@@ -189,6 +201,8 @@ export class LeagueReload extends HHModule {
                 if (single && one.control.dataset.opponent !== id) return;
                 if (!refreshed.size) showResult(target, single ? 'Couldn’t reload this opponent.' : 'Couldn’t reload the opponents.');
                 else if (missed) showResult(target, 'Some opponents couldn’t be reloaded.');
+                else if (frame) showResult(target, 'Sim predictions refreshed', true);
+                else if (refreshSimulation) showResult(target, 'Opponents refreshed. Sim predictions couldn’t be refreshed.');
                 else showResult(target, 'Refreshed', true);
             } catch {
                 if (!signal.aborted && (!single || one.control.dataset.opponent === id)) showResult(target,
@@ -201,6 +215,12 @@ export class LeagueReload extends HHModule {
 
         const mountTargets = '.body-row, .player_team_block, .league_table, #league_filter, .page-title';
         this.observer = new MutationObserver(records => {
+            if (simulation && !simulationRedraw && records.some(leagueSimulationWasRedrawn)) {
+                simulationRedraw = requestAnimationFrame(() => {
+                    simulationRedraw = 0;
+                    if (simulation) showLeagueSimulation(league, simulation);
+                });
+            }
             if (records.some(record => record.target === document.head || record.target instanceof HTMLStyleElement ||
                 [...record.addedNodes, ...record.removedNodes].some(node => node instanceof Element &&
                     (node.matches(mountTargets) || node.querySelector(mountTargets))))) mount();
@@ -210,6 +230,7 @@ export class LeagueReload extends HHModule {
         window.addEventListener('resize', mount, { signal });
         signal.addEventListener('abort', () => {
             clearTimeout(statusTimer);
+            cancelAnimationFrame(simulationRedraw);
             $(document).off('.jarvisLeagueReload');
             all.control.remove();
             one.control.remove();

@@ -178,6 +178,7 @@ declare global {
             girl_animation?: GirlAnimationRenderer;
         };
         opponents_list?: LeagueOpponent[];
+        HHBattleSimulator?: { simulateFromTeams?: unknown };
         number_reduce?(value: number): string;
         current_tier_number?: number | string;
         max_league?: number | string;

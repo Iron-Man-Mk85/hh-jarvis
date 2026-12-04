@@ -1,5 +1,6 @@
 # Development notes
 
+- **0.15.16** Reload visible league opponents to also update Sim v4’s table predictions and both league averages in place. The installed simulator applies its own settings.
 - **0.15.15** League reload lets the installed simulator recalculate the open opponent’s prediction using the refreshed opponent stats. Table-wide calculations follow the simulator’s normal page-load behavior.
 - **0.15.14** League reload respects the simulator’s Skip fought opponents setting when refreshing the table and average.
 - **0.15.13** Both League reload arrows recalculate predicted points and the simulator’s league average using the latest stats and boosters when a simulator is installed.

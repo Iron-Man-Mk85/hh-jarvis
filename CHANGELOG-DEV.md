@@ -1,5 +1,7 @@
 # Development notes
 
+- **0.15.17** Pachinko item tooltips close with the rewards popup, including when you press Enter while hovering over a reward.
+
 - **0.15.16** Reload visible league opponents to also update Sim v4’s table predictions and both league averages in place. The installed simulator applies its own settings.
 - **0.15.15** League reload lets the installed simulator recalculate the open opponent’s prediction using the refreshed opponent stats. Table-wide calculations follow the simulator’s normal page-load behavior.
 - **0.15.14** League reload respects the simulator’s Skip fought opponents setting when refreshing the table and average.

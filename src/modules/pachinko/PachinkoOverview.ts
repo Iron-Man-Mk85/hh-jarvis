@@ -2,6 +2,7 @@ import { $, currentPage } from '../../game';
 import { HHModule, type ModuleSettings } from '../../HHModule';
 import { settingHelp } from '../../settingsHelp';
 import { PachinkoArtwork } from './PachinkoArtwork';
+import { watchRewardTooltips } from './watchRewardTooltips';
 import css from './pachinkoOverview.css';
 
 interface GameOption {
@@ -108,6 +109,7 @@ export class PachinkoOverview extends HHModule {
     private toggle: HTMLButtonElement | null = null;
     private artwork: PachinkoArtwork | null = null;
     private observer: MutationObserver | null = null;
+    private stopWatchingRewardTooltips?: () => void;
     private frame = 0;
     private timeout = 0;
     private pending: Play | null = null;
@@ -139,6 +141,7 @@ export class PachinkoOverview extends HHModule {
         if (this.hasRun || !this.shouldRun()) return;
         this.hasRun = true;
         this.open = openQuickView;
+        this.stopWatchingRewardTooltips = watchRewardTooltips();
         this.observer = new MutationObserver(mutations => {
             if (!this.root?.isConnected || mutations.some(({ target }) => {
                 const el = target instanceof Element ? target : target.parentElement;
@@ -167,6 +170,8 @@ export class PachinkoOverview extends HHModule {
     tearDown() {
         this.observer?.disconnect();
         this.observer = null;
+        this.stopWatchingRewardTooltips?.();
+        this.stopWatchingRewardTooltips = undefined;
         $(document).off('.jarvisPachinko');
         this.nativeRequests.clear();
         cancelAnimationFrame(this.frame);

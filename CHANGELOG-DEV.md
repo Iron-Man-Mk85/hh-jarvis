@@ -1,5 +1,7 @@
 # Development notes
 
+- **0.16.0** Preview the booster warning on League pages. The click-through outline pulses continuously in Dev while the style is under review. Find the preview switch under Leagues and contests in Jarvis settings.
+
 - **0.15.17** Pachinko item tooltips close with the rewards popup, including when you press Enter while hovering over a reward.
 
 - **0.15.16** Reload visible league opponents to also update Sim v4’s table predictions and both league averages in place. The installed simulator applies its own settings.

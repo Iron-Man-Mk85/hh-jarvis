@@ -1,0 +1,24 @@
+.jarvis-league-booster-warning {
+    --fade-width: clamp(12px, 2vmin, 22px);
+    --glow: #ff9558 0%, #ff9558a6 14%, #ff95583b 45%, #ff955800 100%;
+    position: fixed;
+    inset: 0;
+    z-index: 2147483647;
+    pointer-events: none;
+    background:
+        linear-gradient(to bottom, var(--glow)) top / 100% var(--fade-width) no-repeat,
+        linear-gradient(to top, var(--glow)) bottom / 100% var(--fade-width) no-repeat,
+        linear-gradient(to right, var(--glow)) left / var(--fade-width) 100% no-repeat,
+        linear-gradient(to left, var(--glow)) right / var(--fade-width) 100% no-repeat;
+    opacity: .65;
+    animation: jarvis-league-booster-pulse 1s ease-in-out infinite;
+}
+
+@keyframes jarvis-league-booster-pulse {
+    0%, 100% { opacity: .28; }
+    50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .jarvis-league-booster-warning { animation: none; }
+}

@@ -147,6 +147,7 @@ declare global {
         };
         player_missions?: MissionData[];
         next_update?: number;
+        server_now_ts?: number;
         event_girls?: EventReward[];
         event_data?: {
             identifier?: string;

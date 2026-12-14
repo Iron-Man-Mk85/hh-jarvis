@@ -52,7 +52,7 @@ function runJarvis() {
         friendsAndFoes,
         new ContestStart(),
         new LeagueTop20(),
-        ...(USERSCRIPT_CHANNEL === 'Dev' ? [new LeagueBoosterWarning()] : []),
+        new LeagueBoosterWarning(),
         new LeagueReload(),
         new LeagueClubmates(),
         new RemovePassLock(),

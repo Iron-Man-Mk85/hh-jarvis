@@ -1,5 +1,7 @@
 # Development notes
 
+- **0.16.1** A wider red outline pulses in Leagues during a timed booster's final minute or while a League mythic has one charge left. The warning uses expiry timestamps and refreshes when you return to the tab or a booster changes.
+
 - **0.16.0** Preview the booster warning on League pages. The click-through outline pulses continuously in Dev while the style is under review. Find the preview switch under Leagues and contests in Jarvis settings.
 
 - **0.15.17** Pachinko item tooltips close with the rewards popup, including when you press Enter while hovering over a reward.

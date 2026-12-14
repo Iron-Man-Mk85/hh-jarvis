@@ -1,5 +1,9 @@
 # Changelog
 
+- **0.16.3**
+  - In Leagues, a red glow pulses around the screen when a timed booster has 60 seconds or less remaining or a mythic one has one charge left.
+  - Pachinko reward tooltips now close with the rewards popup, including when you dismiss it with Enter.
+
 - **0.15.16**
   - fix refresh full league opponents predictions
   - copy girls names from SE, season, PoV, PoG

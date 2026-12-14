@@ -6,6 +6,7 @@ import { leaguePage } from './leagueRefreshData';
 import css from './leagueBoosterWarning.css';
 
 const warningDuration = 60_000;
+const preview = USERSCRIPT_CHANNEL === 'Dev';
 const boosterEvents = 'boosters:equipped.jarvisLeagueBoosterWarning boosters:updated-mythic.jarvisLeagueBoosterWarning';
 
 export class LeagueBoosterWarning extends HHModule {
@@ -16,7 +17,9 @@ export class LeagueBoosterWarning extends HHModule {
         const configSchema = {
             baseKey,
             default: true,
-            label: settingHelp('Booster warning', 'Pulse a red outline in Leagues when a timed booster has a minute left or a League mythic has one charge left.')
+            label: settingHelp('Booster warning', preview
+                ? 'Preview the red outline continuously in Leagues.'
+                : 'Pulse a red outline in Leagues when a timed booster has a minute left or a League mythic has one charge left.')
         };
         super({ name: baseKey, configSchema });
     }
@@ -50,7 +53,7 @@ export class LeagueBoosterWarning extends HHModule {
         const render = () => {
             clearTimeout(timer);
             const now = Date.now() + clockOffset;
-            let warn = boosters.lastCharge;
+            let warn = preview || boosters.lastCharge;
             let next = Infinity;
             for (const expiry of boosters.expirations) {
                 const remaining = expiry - now;

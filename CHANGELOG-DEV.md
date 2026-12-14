@@ -1,5 +1,15 @@
 # Development notes
 
+- **0.16.3** End the continuous preview. The red League outline pulses during the final 60 seconds of a timed booster or when a League mythic has one charge left.
+
+- **0.16.2** Preview the wider red booster warning continuously in Leagues to check the fade without waiting for a booster to run out.
+
+- **0.16.1** A wider red outline pulses in Leagues during a timed booster's final minute or while a League mythic has one charge left. The warning uses expiry timestamps and refreshes when you return to the tab or a booster changes.
+
+- **0.16.0** Preview the booster warning on League pages. The click-through outline pulses continuously in Dev while the style is under review. Find the preview switch under Leagues and contests in Jarvis settings.
+
+- **0.15.17** Pachinko item tooltips close with the rewards popup, including when you press Enter while hovering over a reward.
+
 - **0.15.16** Reload visible league opponents to also update Sim v4’s table predictions and both league averages in place. The installed simulator applies its own settings.
 - **0.15.15** League reload lets the installed simulator recalculate the open opponent’s prediction using the refreshed opponent stats. Table-wide calculations follow the simulator’s normal page-load behavior.
 - **0.15.14** League reload respects the simulator’s Skip fought opponents setting when refreshing the table and average.

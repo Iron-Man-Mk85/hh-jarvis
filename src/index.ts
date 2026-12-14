@@ -4,6 +4,7 @@ import { FriendAndFoes } from './modules/players/FriendAndFoes';
 import { armContestStartupGuard, ContestStart } from './modules/contests/ContestStart';
 import { installContestSettings } from './modules/contests/contestPreferences';
 import { LeagueTop20 } from './modules/players/LeagueTop20';
+import { LeagueBoosterWarning } from './modules/players/LeagueBoosterWarning';
 import { LeagueReload } from './modules/players/LeagueReload';
 import { isLeagueSimulationFrame } from './modules/players/leagueSimulationFrame';
 import { installLeagueClubmatesSettings, LeagueClubmates } from './modules/players/LeagueClubmates';
@@ -51,6 +52,7 @@ function runJarvis() {
         friendsAndFoes,
         new ContestStart(),
         new LeagueTop20(),
+        new LeagueBoosterWarning(),
         new LeagueReload(),
         new LeagueClubmates(),
         new RemovePassLock(),

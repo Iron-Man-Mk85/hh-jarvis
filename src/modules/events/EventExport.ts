@@ -255,8 +255,10 @@ export class EventExport extends HHModule {
         const source = this.includeSources ? rule.source : undefined;
         const sources = source ? rewards.map(reward => source(reward, rule.id)) : [];
         const completeSources = sources.length === names.length && sources.every(Boolean);
-        const rows = completeSources ? names.map((name, index) => `${name}\t${sources[index]}`) : names;
-        await navigator.clipboard.writeText(rows.join('\n'));
+        const rows = completeSources ? names.map((name, index) => [name, sources[index]]) : names.map(name => [name]);
+        const orderSources = rule.orderSources;
+        if (completeSources && orderSources) rows.sort((a, b) => orderSources(a[1], b[1]));
+        await navigator.clipboard.writeText(rows.map(row => row.join('\t')).join('\n'));
         return names.length;
     }
 

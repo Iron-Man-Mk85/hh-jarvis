@@ -4,7 +4,10 @@ import { getSeasonRewardControlPosition, pathPassRewardCards, seasonRewardContro
 import { getPathRewardTiers, isPathOfAttraction, pathEventControls } from './pathOfAttraction';
 
 type SourceForReward = (reward: EventReward, id: string) => string;
-interface ExportRule { source?: SourceForReward }
+interface ExportRule {
+    source?: SourceForReward;
+    orderSources?: (left: string, right: string) => number;
+}
 
 interface TitledEventLayout {
     matches(): boolean;
@@ -59,7 +62,7 @@ export function getPathPassRewardRows(panel: HTMLElement): EventReward[][][] {
 }
 
 const rules = new Map<string, ExportRule>([
-    ['event', { source: (reward, id) => currentSource(reward, 'event', id) }],
+    ['event', { source: (reward, id) => currentSource(reward, 'event', id), orderSources: compareRegularEventSources }],
     ['mythic_event', { source: (reward, id) => currentSource(reward, 'mythic_event', id) }],
     ['crazy_cumback_contest', {}]
 ]);
@@ -69,14 +72,31 @@ export function getEventExportRule(identifier: string) {
     if (!match) return null;
     const [, kind, id] = match;
     const rule = rules.get(kind);
-    return rule ? { id, source: rule.source } : null;
+    return rule ? { id, ...rule } : null;
+}
+
+const nightClub = 'Night-Club';
+
+function sourceOrder(label: string) {
+    if (label === 'Daily Missions') return 0;
+    if (label.startsWith('Villain #')) return 1;
+    if (label === nightClub) return 2;
+    return 3;
+}
+
+function compareRegularEventSources(left: string, right: string) {
+    const order = sourceOrder(left);
+    const groupDifference = order - sourceOrder(right);
+    if (groupDifference || order !== 1) return groupDifference;
+    const opponentId = (label: string) => Number(label.match(/^Villain #(\d+)/)?.[1]);
+    return opponentId(left) - opponentId(right);
 }
 
 function formatSource(source: EventRewardSource): string {
     switch (source.name) {
         case 'event_dm': return 'Daily Missions';
         case 'pachinko_event':
-        case 'pachinko_epic': return 'Night-Club';
+        case 'pachinko_epic': return nightClub;
         case 'event_troll':
         case 'event_champion_girl': {
             const href = source.anchor_source?.url;
@@ -102,10 +122,16 @@ function currentSource(reward: EventReward, kind: string, id: string) {
         String(source.group?.id) === id && (source.group?.name === kind ||
             (kind === 'event' && source.group?.name === 'champion' && source.name === 'event_champion_girl'));
     const primary = reward.source;
-    if (primary && isCurrent(primary)) return formatSource(primary);
+    const primaryLabel = primary && isCurrent(primary) ? formatSource(primary) : '';
+    if (primaryLabel && (kind !== 'event' || primaryLabel !== nightClub)) return primaryLabel;
 
     const sources = Object.values(reward.source_list ?? {}).flatMap(list => list ?? []).filter(isCurrent);
-    if (!sources.length && kind === 'event' && primary?.name === 'pachinko_epic') return formatSource(primary);
     const labels = new Set(sources.map(formatSource));
+    if (primaryLabel) labels.add(primaryLabel);
+    if (kind === 'event') {
+        // A villain or champion reward may also be in the current Night-Club pool.
+        if (labels.size > 1) labels.delete(nightClub);
+        if (!labels.size && primary?.name === 'pachinko_epic') return nightClub;
+    }
     return labels.size === 1 ? [...labels][0] : '';
 }

@@ -6,6 +6,7 @@ import { RewardArtButtons } from '../art-preview/RewardArtButtons';
 import { getArtGroups } from '../art-preview/gameArt';
 import type { EventReward } from '../../game-types';
 import { isPathOfAttraction } from './pathOfAttraction';
+import { isDoublePenetration } from './doublePenetration';
 
 const rewardPages = new Set(['/event.html', '/path-of-valor.html', '/path-of-glory.html', '/penta-drill.html', '/season.html', '/seasonal.html', '/leagues.html', '/love-raids.html']);
 
@@ -44,7 +45,7 @@ export class EventArtPreview extends HHModule {
 
     run({ scenes = true, inline = false }: ModuleSettings) {
         if (this.hasRun || !this.shouldRun()) return;
-        if (!inline || currentPage !== '/event.html' || isPathOfAttraction()) {
+        if (!inline || currentPage !== '/event.html' || isPathOfAttraction() || isDoublePenetration()) {
             this.hasRun = true;
             this.scenesEnabled = scenes;
             this.buttons = new RewardArtButtons(currentPage, scenes);
@@ -104,7 +105,7 @@ export class EventArtPreview extends HHModule {
             this.scenesEnabled = value;
             this.viewer?.setScenesEnabled(value);
             this.buttons?.setScenesEnabled(value);
-        } else if (key === 'inline' && this.hasRun && currentPage === '/event.html' && !isPathOfAttraction()) {
+        } else if (key === 'inline' && this.hasRun && currentPage === '/event.html' && !isPathOfAttraction() && !isDoublePenetration()) {
             this.tearDown();
             this.run({ scenes: this.scenesEnabled, inline: value });
         }

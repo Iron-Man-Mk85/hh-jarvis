@@ -1,7 +1,8 @@
 import { currentPage } from '../../game';
 import type { EventReward, EventRewardSource } from '../../game-types';
-import { getSeasonRewardControlPosition, pathPassRewardCards, seasonRewardControls, type RewardControlPosition } from '../art-preview/rewardControlPosition';
-import { getPathRewardTiers, isPathOfAttraction, pathEventControls } from './pathOfAttraction';
+import { eventTabControls, getSeasonRewardControlPosition, pathPassRewardCards, seasonRewardControls, type RewardControlPosition } from '../art-preview/rewardControlPosition';
+import { getPathRewardTiers, isPathOfAttraction } from './pathOfAttraction';
+import { getDoublePenetrationRewardTracks, getDoublePenetrationTitle, isDoublePenetration } from './doublePenetration';
 
 type SourceForReward = (reward: EventReward, id: string) => string;
 interface ExportRule {
@@ -35,9 +36,15 @@ const titledEventLayouts: TitledEventLayout[] = [{
 }, {
     matches: () => currentPage === '/event.html' && isPathOfAttraction(),
     root: '#events',
-    controls: pathEventControls,
+    controls: eventTabControls,
     getEventName: () => window.event_data?.path_of_attraction?.name,
     getRewardRows: () => getPathRewardTiers({ includeOwned: true }).map(({ free, paid }) => [free, paid])
+}, {
+    matches: () => currentPage === '/event.html' && isDoublePenetration(),
+    root: '#events',
+    controls: eventTabControls,
+    getEventName: getDoublePenetrationTitle,
+    getRewardRows: () => [getDoublePenetrationRewardTracks()]
 }];
 
 export function getTitledEventLayout() {

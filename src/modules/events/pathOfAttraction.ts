@@ -1,7 +1,5 @@
 import type { PathEventTier } from '../../game-types';
 
-export const pathEventControls = '#events .nc-panel-header .events-list';
-
 export function isPathOfAttraction() {
     return Boolean(window.event_data?.path_of_attraction) || /^path_event_\d+$/.test(new URLSearchParams(location.search).get('tab') ?? '');
 }

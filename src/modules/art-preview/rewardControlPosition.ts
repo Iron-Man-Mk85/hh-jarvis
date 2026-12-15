@@ -6,6 +6,7 @@ export interface RewardControlPosition {
 }
 
 export const seasonRewardControls = '#seasons_tab_container .seasons_controls_holder';
+export const eventTabControls = '#events .nc-panel-header .events-list';
 export const pathPassRewardCards = '.potions-paths-second-row .girl-preview';
 
 export function getRewardCardControlPosition(host: HTMLElement, side: 'above' | 'below'): RewardControlPosition {

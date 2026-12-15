@@ -5,8 +5,9 @@ import { SeasonalArt } from './SeasonalArt';
 import { CharacterArt } from './CharacterArt';
 import { openArtInGallery, readDefaultArtFilter } from './artViewSettings';
 import { getGirlDictionary, getLoveRaids } from '../love-raids/gameData';
-import { getPathRewardTiers, isPathOfAttraction, pathEventControls } from '../events/pathOfAttraction';
-import { getEventRewardControlPosition, getRewardCardControlPosition, getSeasonRewardControlPosition, pathPassRewardCards, positionRewardControl, seasonRewardControls, type RewardControlPosition } from './rewardControlPosition';
+import { getPathRewardTiers, isPathOfAttraction } from '../events/pathOfAttraction';
+import { isDoublePenetration } from '../events/doublePenetration';
+import { eventTabControls, getEventRewardControlPosition, getRewardCardControlPosition, getSeasonRewardControlPosition, pathPassRewardCards, positionRewardControl, seasonRewardControls, type RewardControlPosition } from './rewardControlPosition';
 
 interface Target extends RewardControlPosition {
     entries: RewardArtEntry[];
@@ -92,8 +93,14 @@ function rewardTargets(page: string): Target[] {
             return target(host, window.leagues_girl, host?.querySelector('.shards_bar_wrapper'), 'below', host ?? undefined);
         }
         case '/event.html': {
+            if (isDoublePenetration()) {
+                const host = first(eventTabControls);
+                if (!host) return [];
+                const entries = (window.event_girls ?? []).flatMap(reward => reward.preview ? [{ reward }] : []);
+                return [{ host, entries }];
+            }
             if (isPathOfAttraction()) {
-                const host = first(pathEventControls);
+                const host = first(eventTabControls);
                 if (!host) return [];
                 const byId = new Map((window.event_girls ?? []).map(reward => [String(reward.id_girl), reward]));
                 const participants = getPathRewardTiers().flatMap(({ free, paid }) => [...free, ...paid]);

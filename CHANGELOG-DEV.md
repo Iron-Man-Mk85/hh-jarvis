@@ -1,5 +1,10 @@
 # Development notes
 
+- **0.16.4**
+  - Regular event exports include sources for rewards also available in Pachinko. Rows start with Daily Missions, then villains by number, Night-Club, and champions.
+  - Copy Double Penetration event names and free and paid character rewards in one row. Open the artwork for both characters from the same event header.
+  - Copy the reward name from Cumback Contests.
+
 - **0.16.3** End the continuous preview. The red League outline pulses during the final 60 seconds of a timed booster or when a League mythic has one charge left.
 
 - **0.16.2** Preview the wider red booster warning continuously in Leagues to check the fade without waiting for a booster to run out.

@@ -42,7 +42,7 @@ export class EventExport extends HHModule {
         super({ name: baseKey, configSchema: {
             baseKey,
             default: false,
-            label: settingHelp('Event names export', 'Copy names from regular events, Mythic Days, Crazy Cumback Contest, Paths of Attraction, Valor and Glory, Seasons, and Seasonal Events.'),
+            label: settingHelp('Event names export', 'Copy names from regular events, Mythic Days, Cumback Contests, Paths of Attraction, Valor and Glory, Seasons, and Seasonal Events.'),
             subSettings: [{
                 key: 'includeSources',
                 label: settingHelp('Include event sources', 'Add a second column on supported event types when every reward has an identifiable source.'),

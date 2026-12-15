@@ -64,6 +64,7 @@ export function getPathPassRewardRows(panel: HTMLElement): EventReward[][][] {
 const rules = new Map<string, ExportRule>([
     ['event', { source: (reward, id) => currentSource(reward, 'event', id), orderSources: compareRegularEventSources }],
     ['mythic_event', { source: (reward, id) => currentSource(reward, 'mythic_event', id) }],
+    ['cumback_contest', {}],
     ['crazy_cumback_contest', {}]
 ]);
 

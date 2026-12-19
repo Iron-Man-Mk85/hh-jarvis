@@ -29,15 +29,16 @@ function equippedBoosters(): EquippedBooster[] {
 
 export function readLeagueBoosters() {
     const expirations: number[] = [];
-    let lastCharge = false;
+    const mythicCharges: number[] = [];
     for (const booster of equippedBoosters()) {
         const { rarity = '', identifier = '' } = booster?.item ?? {};
         if (timedRarities.has(rarity)) {
             const expiry = Number(booster.endAt ?? booster.lifetime) * 1000;
             if (Number.isFinite(expiry) && expiry > 0) expirations.push(expiry);
-        } else if (rarity === 'mythic' && leagueMythics.has(identifier) && Number(booster.usages_remaining) === 1) {
-            lastCharge = true;
+        } else if (rarity === 'mythic' && leagueMythics.has(identifier)) {
+            const charges = Number(booster.usages_remaining);
+            if (Number.isInteger(charges) && charges > 0) mythicCharges.push(charges);
         }
     }
-    return { expirations, lastCharge };
+    return { expirations, mythicCharges };
 }

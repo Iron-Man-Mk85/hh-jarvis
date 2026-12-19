@@ -245,7 +245,7 @@ button:is(.jarvis-contest-pin, .jarvis-contest-skip) {
 .jarvis-league-link > :is(label, [role="status"]) {
     grid-column: 1 / -1;
 }
-.jarvis-league-link input {
+:is(.jarvis-league-link, .jarvis-booster-warning-settings) input {
     box-sizing: border-box;
     min-width: 0;
     width: 100%;
@@ -255,6 +255,9 @@ button:is(.jarvis-contest-pin, .jarvis-contest-skip) {
     background: #241e30;
     color: #fff;
     font: inherit;
+}
+.jarvis-booster-warning-settings input {
+    width: 4em;
 }
 .jarvis-league-link button.blue_button_L {
     min-width: 0;

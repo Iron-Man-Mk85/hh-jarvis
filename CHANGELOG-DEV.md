@@ -1,5 +1,7 @@
 # Development notes
 
+- **0.16.5** Choose how early the red League booster warning appears under Booster warning. Timed boosters, including legendary boosters, default to one minute left. League mythics default to three charges left.
+
 - **0.16.4**
   - Regular event exports include sources for rewards also available in Pachinko. Rows start with Daily Missions, then villains by number, Night-Club, and champions.
   - Copy Double Penetration event names and free and paid character rewards in one row. Open the artwork for both characters from the same event header.
